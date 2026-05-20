@@ -318,12 +318,21 @@ export async function runLawyerDiscoveryJob(job: JobRow): Promise<void> {
     return;
   }
 
+  // Lê include_inactive do target (default false = filtra finalizados)
+  const { data: targetRow } = await supabaseAdmin
+    .from("monitoring_targets")
+    .select("include_inactive")
+    .eq("id", targetId)
+    .maybeSingle();
+  const includeInactive = targetRow?.include_inactive === true;
+
   const startedAt = Date.now();
   const isInitial = triggeredBy === "initial";
   const errors: Record<string, string> = {};
   const byOab: Record<string, number> = Object.fromEntries(oabs.map((o) => [o, 0]));
   const byTribunal: Record<string, number> = { [TRIBUNAL_KEY]: 0 };
   let totalFound = 0;
+  let skippedFinalized = 0;
   let cachedVariant: LawyerSearchVariant | null = null;
   const seenProcessIds: string[] = [];
   let hardCapped = false;
@@ -353,6 +362,27 @@ export async function runLawyerDiscoveryJob(job: JobRow): Promise<void> {
         for (const hit of page.hits) {
           const processNumber = hit.source?.numeroProcesso as string | undefined;
           if (!processNumber) continue;
+
+          // Filtro de finalizados: olha o movimento MAIS RECENTE.
+          // Códigos de encerramento: 22 (Baixa Definitiva), 246 (Arquivamento Definitivo),
+          // 848 (Cancelamento de distribuição). 471 NÃO entra (pode ser fim de fase).
+          // Se depois do encerramento veio outro movimento, o processo voltou a tramitar.
+          if (!includeInactive) {
+            const movs = Array.isArray(hit.source?.movimentos) ? hit.source.movimentos : [];
+            if (movs.length > 0) {
+              const latest = movs.reduce((a: any, b: any) => {
+                const da = a?.dataHora ? Date.parse(a.dataHora) : 0;
+                const db = b?.dataHora ? Date.parse(b.dataHora) : 0;
+                return db > da ? b : a;
+              });
+              const code = Number(latest?.codigo);
+              if (code === 22 || code === 246 || code === 848) {
+                skippedFinalized++;
+                continue;
+              }
+            }
+          }
+
 
           const processId = await upsertProcessAndLink(
             processNumber,
@@ -440,6 +470,7 @@ export async function runLawyerDiscoveryJob(job: JobRow): Promise<void> {
     runId,
     triggeredBy,
     totalFound,
+    skippedFinalized,
     durationMs: Date.now() - startedAt,
     status: finalStatus,
   });

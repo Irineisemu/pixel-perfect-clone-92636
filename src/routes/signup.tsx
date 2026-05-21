@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, User, Check, X } from "lucide-react";
+import { JusRadarReveal } from "@/components/JusRadarReveal";
+
 
 
 export const Route = createFileRoute("/signup")({
@@ -65,8 +67,8 @@ function SignupPage() {
       <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />
         
-        <div className="relative z-20 max-w-lg text-primary-foreground text-center">
-          {/* Content removed per user request */}
+        <div className="relative z-20 w-full flex justify-center">
+          <JusRadarReveal />
         </div>
       </div>
 

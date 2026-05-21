@@ -62,7 +62,7 @@ function LoginPage() {
         {/* Glow effect behind the animation */}
         <div 
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-white/10 blur-[100px] z-10"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-white/5 blur-[100px] z-10"
         />
         
         

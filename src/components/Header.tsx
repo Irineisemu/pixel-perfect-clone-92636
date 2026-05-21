@@ -35,7 +35,12 @@ export function Header({ onOpenCmdK, onNav, route, onOpenAlerts }) {
         </button>
 
         <nav className="hidden md:flex items-center gap-1 ml-2">
-          {[["inicio", "Painel", null], ["alvos", "Alvos", "target"], ["configuracoes", "Configurações", null]].map(([id, label, icon]) => (
+          {[
+            ["inicio", "Painel", null],
+            ["alvos", "Alvos", "target"],
+            ["assinatura", "Assinatura", "sparkles"],
+            ["configuracoes", "Configurações", null]
+          ].map(([id, label, icon]) => (
             <button key={id} onClick={() => onNav(id)}
               className={Utils.cx(
                 "px-3 h-8 rounded-md text-[13px] font-medium transition-colors inline-flex items-center gap-1.5",
@@ -94,6 +99,7 @@ function UserMenu({ usuario, onNav }) {
             <div className="text-zinc-500 truncate text-xs">{usuario.email}</div>
           </div>
           <div className="h-px bg-zinc-100 my-1" />
+          <button onClick={() => { onNav("assinatura"); setOpen(false); }} className="w-full text-left px-3 py-1.5 rounded hover:bg-zinc-50">Meu Plano</button>
           <button onClick={() => { onNav("configuracoes"); setOpen(false); }} className="w-full text-left px-3 py-1.5 rounded hover:bg-zinc-50">Configurações de alerta</button>
           <div className="h-px bg-zinc-100 my-1" />
           <button

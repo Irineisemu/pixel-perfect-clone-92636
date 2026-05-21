@@ -77,7 +77,7 @@ function SourcesPopover({ stats, dashboardData, onNav, children }: { stats: any,
   );
 }
 
-export function AppShell({ route, children }: { route: "inicio" | "alvos" | "configuracoes"; children?: React.ReactNode }) {
+export function AppShell({ route, children }: { route: "inicio" | "alvos" | "configuracoes" | "assinatura"; children?: React.ReactNode }) {
   const navigate = useNavigate();
   const fetchDashboard = useServerFn(getDashboard);
   const { user } = useAuth();
@@ -86,6 +86,7 @@ export function AppShell({ route, children }: { route: "inicio" | "alvos" | "con
     if (id === "inicio") navigate({ to: "/" });
     else if (id === "alvos") navigate({ to: "/alvos" });
     else if (id === "configuracoes") navigate({ to: "/configuracoes" });
+    else if (id === "assinatura") navigate({ to: "/assinatura" });
   };
 
   const targetsHook = useTargets();

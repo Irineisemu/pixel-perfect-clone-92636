@@ -16,6 +16,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedJobsRouteImport } from './routes/_authenticated/jobs'
 import { Route as AuthenticatedCredenciaisRouteImport } from './routes/_authenticated/credenciais'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
+import { Route as AuthenticatedAssinaturaRouteImport } from './routes/_authenticated/assinatura'
 import { Route as AuthenticatedAlvosRouteImport } from './routes/_authenticated/alvos'
 import { Route as ApiPublicDebugKeysRouteImport } from './routes/api/public/debug-keys'
 import { Route as ApiPublicDebugDatajudRouteImport } from './routes/api/public/debug-datajud'
@@ -60,6 +61,11 @@ const AuthenticatedConfiguracoesRoute =
     path: '/configuracoes',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAssinaturaRoute = AuthenticatedAssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAlvosRoute = AuthenticatedAlvosRouteImport.update({
   id: '/alvos',
   path: '/alvos',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/alvos': typeof AuthenticatedAlvosRouteWithChildren
+  '/assinatura': typeof AuthenticatedAssinaturaRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/credenciais': typeof AuthenticatedCredenciaisRoute
   '/jobs': typeof AuthenticatedJobsRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/alvos': typeof AuthenticatedAlvosRouteWithChildren
+  '/assinatura': typeof AuthenticatedAssinaturaRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/credenciais': typeof AuthenticatedCredenciaisRoute
   '/jobs': typeof AuthenticatedJobsRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_authenticated/alvos': typeof AuthenticatedAlvosRouteWithChildren
+  '/_authenticated/assinatura': typeof AuthenticatedAssinaturaRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/credenciais': typeof AuthenticatedCredenciaisRoute
   '/_authenticated/jobs': typeof AuthenticatedJobsRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/alvos'
+    | '/assinatura'
     | '/configuracoes'
     | '/credenciais'
     | '/jobs'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/alvos'
+    | '/assinatura'
     | '/configuracoes'
     | '/credenciais'
     | '/jobs'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/_authenticated/alvos'
+    | '/_authenticated/assinatura'
     | '/_authenticated/configuracoes'
     | '/_authenticated/credenciais'
     | '/_authenticated/jobs'
@@ -256,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/assinatura': {
+      id: '/_authenticated/assinatura'
+      path: '/assinatura'
+      fullPath: '/assinatura'
+      preLoaderRoute: typeof AuthenticatedAssinaturaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/alvos': {
       id: '/_authenticated/alvos'
       path: '/alvos'
@@ -322,6 +341,7 @@ const AuthenticatedAlvosRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAlvosRoute: typeof AuthenticatedAlvosRouteWithChildren
+  AuthenticatedAssinaturaRoute: typeof AuthenticatedAssinaturaRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedCredenciaisRoute: typeof AuthenticatedCredenciaisRoute
   AuthenticatedJobsRoute: typeof AuthenticatedJobsRoute
@@ -331,6 +351,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAlvosRoute: AuthenticatedAlvosRouteWithChildren,
+  AuthenticatedAssinaturaRoute: AuthenticatedAssinaturaRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedCredenciaisRoute: AuthenticatedCredenciaisRoute,
   AuthenticatedJobsRoute: AuthenticatedJobsRoute,

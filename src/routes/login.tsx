@@ -69,10 +69,6 @@ function LoginPage() {
       <div className="flex flex-1 flex-col justify-center items-center px-6 py-12 lg:px-8 bg-card">
         <div className="w-full max-w-sm">
           <div className="mb-10">
-            <div className="lg:hidden flex items-center gap-2 mb-8">
-              <Gavel className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold tracking-tight">JusRadar</span>
-            </div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Bem-vindo de volta
             </h1>

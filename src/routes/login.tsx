@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { JusRadarReveal } from "@/components/JusRadarReveal";
+import { DottedSurface } from "@/components/ui/dotted-surface";
 
 
 
@@ -56,7 +57,7 @@ function LoginPage() {
     <div className="flex min-h-screen w-full overflow-hidden bg-background">
       {/* Left Panel - Modern Background */}
       <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
-
+        <DottedSurface className="opacity-40" />
         
         {/* Gradient overlays for depth */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />

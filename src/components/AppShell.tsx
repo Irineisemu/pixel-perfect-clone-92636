@@ -77,7 +77,7 @@ function SourcesPopover({ stats, dashboardData, onNav, children }: { stats: any,
   );
 }
 
-export function AppShell({ route, children }: { route: "inicio" | "alvos" | "configuracoes"; children?: React.ReactNode }) {
+export function AppShell({ route, children }: { route: "inicio" | "alvos" | "configuracoes" | "assinatura"; children?: React.ReactNode }) {
   const navigate = useNavigate();
   const fetchDashboard = useServerFn(getDashboard);
   const { user } = useAuth();

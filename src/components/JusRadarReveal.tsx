@@ -15,21 +15,21 @@ export const JusRadarReveal = () => {
 
     const runAnimation = async () => {
       while (isActive) {
-        // Step 1: Reveal Text
+        // Step 1: Reset state for fresh start
         setIsFinished(false);
         setIsScrambling(false);
         setShowSweep(false);
         setDisplayText("");
-        // Small delay to ensure exit animation finishes
+        
+        // Wait for potential exit animations to clear
         await new Promise((resolve) => setTimeout(resolve, 800));
-
         if (!isActive) return;
 
         // Phase 1: Typing JUSRADAR
         for (let i = 0; i <= JUSRADAR.length; i++) {
           if (!isActive) return;
           setDisplayText(JUSRADAR.slice(0, i));
-          await new Promise((resolve) => setTimeout(resolve, 800 / JUSRADAR.length)); // Smooth typing speed
+          await new Promise((resolve) => setTimeout(resolve, 100)); // Slightly more deliberate typing
         }
 
         // Delay before scrambling
@@ -37,7 +37,7 @@ export const JusRadarReveal = () => {
         await new Promise((resolve) => setTimeout(resolve, 600));
         setIsScrambling(true);
 
-        // Phase 2: Scrambling
+        // Phase 2: Scrambling with smoother transition to JUSRADAR
         let iterations = 0;
         const scramblePromise = new Promise<void>((resolve) => {
           const interval = setInterval(() => {
@@ -51,7 +51,7 @@ export const JusRadarReveal = () => {
               prev
                 .split("")
                 .map((_, i) => {
-                  if (iterations > i * 3 + 20) return JUSRADAR[i];
+                  if (iterations > i * 2 + 15) return JUSRADAR[i];
                   return CHARS[Math.floor(Math.random() * CHARS.length)];
                 })
                 .join("")
@@ -59,27 +59,34 @@ export const JusRadarReveal = () => {
 
             iterations++;
 
-            if (iterations > JUSRADAR.length * 3 + 30) {
+            if (iterations > JUSRADAR.length * 2 + 25) {
               clearInterval(interval);
-              setTimeout(resolve, 400);
+              setTimeout(resolve, 300);
             }
-          }, 40);
+          }, 50);
         });
 
         await scramblePromise;
         if (!isActive) return;
 
-        // Phase 3: Reveal Logo
+        // Phase 3: Reveal Logo & Trigger Sweep
         setIsFinished(true);
         
-        // Phase 3.5: Trigger Sweep after a short delay
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        // Small delay to appreciate the logo before sweep starts
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        if (!isActive) return;
+        
         setShowSweep(true);
-        await new Promise((resolve) => setTimeout(resolve, 3000)); // Keep sweep active for a bit
+        
+        // Let the sweep run for a significant time
+        await new Promise((resolve) => setTimeout(resolve, 6000)); 
+        
+        if (!isActive) return;
         setShowSweep(false);
 
-        // Phase 4: Wait and Loop
-        await new Promise((resolve) => setTimeout(resolve, 1700)); // Wait for total of 5s roughly
+        // Allow some time for the sweep's AnimatePresence exit to finish 
+        // and show the static logo before restarting
+        await new Promise((resolve) => setTimeout(resolve, 2000));
       }
     };
 
@@ -93,9 +100,15 @@ export const JusRadarReveal = () => {
   return (
     <div className="flex flex-col items-center justify-center space-y-8 w-full max-w-lg min-h-[400px] relative">
       {/* Radar Sweep Effect */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {showSweep && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1 }}
+            className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
+          >
             {/* Multiple expanding pulses */}
             {[0, 1, 2].map((i) => (
               <motion.div
@@ -106,29 +119,29 @@ export const JusRadarReveal = () => {
                   opacity: [0, 0.4, 0] 
                 }}
                 transition={{ 
-                  duration: 3, 
+                  duration: 4, 
                   ease: "easeOut",
-                  delay: i * 0.4,
+                  delay: i * 0.8,
                   repeat: Infinity
                 }}
-                className="absolute w-64 h-64 border-[0.5px] border-white/30 rounded-full"
+                className="absolute w-64 h-64 border-[0.5px] border-white/20 rounded-full"
               />
             ))}
             
-            {/* The rotating radar beam - very large to cover background */}
+            {/* The rotating radar beam */}
             <motion.div
               initial={{ opacity: 0, rotate: 0 }}
               animate={{ 
-                opacity: [0, 0.6, 0.6, 0],
+                opacity: [0, 0.4, 0.4, 0],
                 rotate: 360 
               }}
               transition={{ 
-                duration: 2.5, 
+                duration: 4, 
                 ease: "linear",
                 repeat: Infinity
               }}
               style={{
-                background: "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.15) 360deg)"
+                background: "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.1) 360deg)"
               }}
               className="absolute w-[2000px] h-[2000px] rounded-full"
             />
@@ -137,17 +150,17 @@ export const JusRadarReveal = () => {
             <motion.div
               initial={{ y: -500, opacity: 0 }}
               animate={{ 
-                y: [ -500, 500],
-                opacity: [0, 0.5, 0]
+                y: [ -600, 600],
+                opacity: [0, 0.3, 0]
               }}
               transition={{
-                duration: 4,
+                duration: 5,
                 repeat: Infinity,
                 ease: "linear"
               }}
-              className="absolute w-[3000px] h-[1px] bg-white/20 blur-[2px]"
+              className="absolute w-[3000px] h-[2px] bg-gradient-to-r from-transparent via-white/10 to-transparent blur-[1px]"
             />
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 

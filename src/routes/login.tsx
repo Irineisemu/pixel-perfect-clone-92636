@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, Eye, EyeOff, Gavel } from "lucide-react";
-import { BackgroundPaths } from "@/components/ui/background-paths";
+
 import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/login")({
@@ -53,12 +53,9 @@ function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full overflow-hidden bg-background">
-      {/* Left Panel - Modern Background with Paths */}
+      {/* Left Panel - Modern Background */}
       <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
-        {/* Animated background paths */}
-        <div className="absolute inset-0 z-10 opacity-40">
-          <BackgroundPaths />
-        </div>
+
         
         {/* Gradient overlays for depth */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />

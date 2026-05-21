@@ -19,9 +19,9 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 	useEffect(() => {
 		if (!containerRef.current) return;
 
-		const SEPARATION = 100;
-		const AMOUNTX = 60;
-		const AMOUNTY = 80;
+		const SEPARATION = 80;
+		const AMOUNTX = 100;
+		const AMOUNTY = 100;
 
 		// Scene setup
 		const scene = new THREE.Scene();
@@ -36,8 +36,9 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			1,
 			20000,
 		);
-		camera.position.set(0, 600, 1800);
+		camera.position.set(0, 800, 2500);
 		camera.lookAt(0, 0, 0);
+		camera.rotation.x = -0.2; // Tilt it slightly more
 
 		const renderer = new THREE.WebGLRenderer({
 			alpha: true,
@@ -77,10 +78,10 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 
 		// Create material
 		const material = new THREE.PointsMaterial({
-			size: 10,
+			size: 12,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.6,
+			opacity: 0.8,
 			sizeAttenuation: true,
 		});
 
@@ -115,7 +116,7 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			positionAttribute.needsUpdate = true;
 
 			renderer.render(scene, camera);
-			count += 0.05; // Slightly slower for a more "harmonic" feel
+			count += 0.08; // Slightly faster to feel more "alive"
 		};
 
 		// Handle window resize

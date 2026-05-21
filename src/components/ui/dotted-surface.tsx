@@ -19,26 +19,26 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 	useEffect(() => {
 		if (!containerRef.current) return;
 
-		const SEPARATION = 60;
-		const AMOUNTX = 120;
-		const AMOUNTY = 120;
+		const SEPARATION = 55;
+		const AMOUNTX = 140;
+		const AMOUNTY = 160;
 
 		// Scene setup
 		const scene = new THREE.Scene();
 		
 		// Use a color that matches the primary blue but can be transparent
 		const sceneBgColor = new THREE.Color(0x0066FF);
-		scene.fog = new THREE.Fog(sceneBgColor, 100, 12000);
+		scene.fog = new THREE.Fog(sceneBgColor, 500, 15000);
 
 		const camera = new THREE.PerspectiveCamera(
 			75,
 			window.innerWidth / window.innerHeight,
 			1,
-			20000,
+			30000,
 		);
-		camera.position.set(0, 1200, 3000);
-		camera.lookAt(0, 200, 0);
-		camera.rotation.x = -0.4; // More tilted to see more of the "back" (top of screen)
+		camera.position.set(0, 2000, 4500);
+		camera.lookAt(0, 0, -1000); // Look further into the distance to fill the top
+		camera.rotation.x = -0.5;
 
 		const renderer = new THREE.WebGLRenderer({
 			alpha: true,
@@ -78,10 +78,10 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 
 		// Create material
 		const material = new THREE.PointsMaterial({
-			size: 8,
+			size: 6,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.7,
+			opacity: 0.6,
 			sizeAttenuation: true,
 		});
 
@@ -104,11 +104,11 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 				for (let iy = 0; iy < AMOUNTY; iy++) {
 					const index = i * 3;
 
-					// More complex waves for a cleaner, more uniform organic movement
+					// Subtle wave movement
 					positions[index + 1] =
-						Math.sin((ix + count) * 0.2) * 60 +
-						Math.cos((iy + count) * 0.3) * 60 +
-						Math.sin((ix + iy + count) * 0.1) * 30;
+						Math.sin((ix + count) * 0.15) * 50 +
+						Math.cos((iy + count) * 0.2) * 50 +
+						Math.sin((ix + iy + count) * 0.1) * 20;
 
 					i++;
 				}

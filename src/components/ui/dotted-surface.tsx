@@ -19,9 +19,9 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 	useEffect(() => {
 		if (!containerRef.current) return;
 
-		const SEPARATION = 80;
-		const AMOUNTX = 100;
-		const AMOUNTY = 100;
+		const SEPARATION = 55;
+		const AMOUNTX = 140;
+		const AMOUNTY = 160;
 
 		// Scene setup
 		const scene = new THREE.Scene();
@@ -34,11 +34,11 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			75,
 			window.innerWidth / window.innerHeight,
 			1,
-			20000,
+			30000,
 		);
-		camera.position.set(0, 800, 2500);
-		camera.lookAt(0, 0, 0);
-		camera.rotation.x = -0.2; // Tilt it slightly more
+		camera.position.set(0, 2000, 4500);
+		camera.lookAt(0, 0, -1000); // Look further into the distance to fill the top
+		camera.rotation.x = -0.5;
 
 		const renderer = new THREE.WebGLRenderer({
 			alpha: true,
@@ -78,10 +78,10 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 
 		// Create material
 		const material = new THREE.PointsMaterial({
-			size: 12,
+			size: 6,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.8,
+			opacity: 0.6,
 			sizeAttenuation: true,
 		});
 
@@ -104,10 +104,11 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 				for (let iy = 0; iy < AMOUNTY; iy++) {
 					const index = i * 3;
 
-					// Animate Y position with sine waves
+					// Subtle wave movement
 					positions[index + 1] =
-						Math.sin((ix + count) * 0.3) * 80 +
-						Math.sin((iy + count) * 0.5) * 80;
+						Math.sin((ix + count) * 0.15) * 50 +
+						Math.cos((iy + count) * 0.2) * 50 +
+						Math.sin((ix + iy + count) * 0.1) * 20;
 
 					i++;
 				}

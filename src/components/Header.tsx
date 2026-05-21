@@ -35,7 +35,12 @@ export function Header({ onOpenCmdK, onNav, route, onOpenAlerts }) {
         </button>
 
         <nav className="hidden md:flex items-center gap-1 ml-2">
-          {[["inicio", "Painel", null], ["alvos", "Alvos", "target"], ["configuracoes", "Configurações", null]].map(([id, label, icon]) => (
+          {[
+            ["inicio", "Painel", null],
+            ["alvos", "Alvos", "target"],
+            ["assinatura", "Assinatura", "sparkles"],
+            ["configuracoes", "Configurações", null]
+          ].map(([id, label, icon]) => (
             <button key={id} onClick={() => onNav(id)}
               className={Utils.cx(
                 "px-3 h-8 rounded-md text-[13px] font-medium transition-colors inline-flex items-center gap-1.5",

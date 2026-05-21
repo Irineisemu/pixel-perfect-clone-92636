@@ -74,7 +74,7 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			size: 2,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.6,
+			opacity: 0.8,
 			blending: THREE.AdditiveBlending,
 		});
 
@@ -102,9 +102,9 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 					positions[i * 3 + 2] = wave + verticalFold;
 					
 					// Light effect on folds
-					const brightness = 0.3 + (Math.sin((iy * 0.08) - count) * 0.35) + (Math.sin((ix * 0.2) + (count * 0.3)) * 0.2);
-					colors[i * 3] = 0.6 * brightness;
-					colors[i * 3 + 1] = 0.8 * brightness;
+					const brightness = 0.4 + (Math.sin((iy * 0.08) - count) * 0.4) + (Math.sin((ix * 0.2) + (count * 0.3)) * 0.2);
+					colors[i * 3] = 0.7 * brightness;
+					colors[i * 3 + 1] = 0.9 * brightness;
 					colors[i * 3 + 2] = 1.0 * brightness;
 				}
 			}

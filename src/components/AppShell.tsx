@@ -86,6 +86,7 @@ export function AppShell({ route, children }: { route: "inicio" | "alvos" | "con
     if (id === "inicio") navigate({ to: "/" });
     else if (id === "alvos") navigate({ to: "/alvos" });
     else if (id === "configuracoes") navigate({ to: "/configuracoes" });
+    else if (id === "assinatura") navigate({ to: "/assinatura" });
   };
 
   const targetsHook = useTargets();

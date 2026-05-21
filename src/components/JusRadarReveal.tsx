@@ -10,6 +10,7 @@ export const JusRadarReveal = () => {
   const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
+    console.log("JusRadarReveal mounted");
     let isActive = true;
 
     // Phase 1: Typing JUSRADAR

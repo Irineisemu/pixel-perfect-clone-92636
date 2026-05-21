@@ -10,23 +10,27 @@ export const JusRadarReveal = () => {
   const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let isActive = true;
 
     // Phase 1: Typing JUSRADAR
     const type = async () => {
       for (let i = 0; i <= JUSRADAR.length; i++) {
+        if (!isActive) return;
         setDisplayText(JUSRADAR.slice(0, i));
-        await new Promise((resolve) => setTimeout(resolve, 150));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
       
       // Delay before scrambling
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      if (!isActive) return;
+      await new Promise((resolve) => setTimeout(resolve, 400));
       setIsScrambling(true);
     };
 
     type();
 
-    return () => clearTimeout(timeout);
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -38,7 +42,7 @@ export const JusRadarReveal = () => {
         prev
           .split("")
           .map((_, i) => {
-            if (iterations > i * 4 + 10) return JUSRADAR[i];
+            if (iterations > i * 3 + 15) return JUSRADAR[i];
             return CHARS[Math.floor(Math.random() * CHARS.length)];
           })
           .join("")
@@ -46,51 +50,57 @@ export const JusRadarReveal = () => {
 
       iterations++;
 
-      if (iterations > JUSRADAR.length * 4 + 20) {
+      if (iterations > JUSRADAR.length * 3 + 25) {
         clearInterval(interval);
         setTimeout(() => setIsFinished(true), 500);
       }
-    }, 50);
+    }, 40);
 
     return () => clearInterval(interval);
   }, [isScrambling, isFinished]);
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-8">
-      <div className="relative h-24 flex items-center justify-center">
+    <div className="flex flex-col items-center justify-center space-y-8 w-full max-w-lg">
+      <div className="relative h-40 flex items-center justify-center">
         <AnimatePresence mode="wait">
           {!isFinished ? (
             <motion.h1
               key="text"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }}
-              className="text-5xl md:text-7xl font-bold tracking-[0.2em] text-white font-mono"
+              exit={{ opacity: 0, scale: 0.9, filter: "blur(8px)" }}
+              transition={{ duration: 0.4 }}
+              className="text-4xl md:text-6xl font-bold tracking-[0.2em] text-white font-mono"
             >
               {displayText}
               {!isScrambling && (
                 <motion.span
                   animate={{ opacity: [0, 1, 0] }}
                   transition={{ repeat: Infinity, duration: 0.8 }}
-                  className="inline-block w-1 h-12 bg-white ml-2 align-middle"
+                  className="inline-block w-1 h-10 bg-white ml-2 align-middle"
                 />
               )}
             </motion.h1>
           ) : (
             <motion.div
               key="logo"
-              initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              initial={{ opacity: 0, scale: 0.8, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ 
+                type: "spring", 
+                stiffness: 200, 
+                damping: 20,
+                delay: 0.1
+              }}
               className="flex flex-col items-center gap-6"
             >
-              <div className="grid h-24 w-24 place-items-center rounded-2xl bg-white text-primary shadow-2xl">
+              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-primary shadow-[0_0_40px_rgba(255,255,255,0.3)]">
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-14 w-14"
+                  className="h-12 w-12"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.4"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
@@ -101,8 +111,8 @@ export const JusRadarReveal = () => {
               <motion.span
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-4xl font-display font-bold tracking-tight text-white"
+                transition={{ delay: 0.3 }}
+                className="text-3xl font-display font-bold tracking-tight text-white"
               >
                 JusRadar
               </motion.span>

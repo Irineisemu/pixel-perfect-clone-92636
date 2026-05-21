@@ -43,10 +43,10 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 
 		containerRef.current.appendChild(renderer.domElement);
 
-		// Grid parameters
-		const DOT_SPACING = 30;
-		const AMOUNTX = Math.ceil(width / DOT_SPACING) + 2;
-		const AMOUNTY = Math.ceil(height / DOT_SPACING) + 2;
+		// Grid parameters - denser for a "curtain" feel
+		const DOT_SPACING = 20;
+		const AMOUNTX = Math.ceil(width / DOT_SPACING) + 5;
+		const AMOUNTY = Math.ceil(height / DOT_SPACING) + 5;
 
 		const positions = new Float32Array(AMOUNTX * AMOUNTY * 3);
 		const colors = new Float32Array(AMOUNTX * AMOUNTY * 3);
@@ -76,10 +76,11 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 		geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
 		const material = new THREE.PointsMaterial({
-			size: 3,
+			size: 2.5,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.4,
+			opacity: 0.5,
+			blending: THREE.AdditiveBlending,
 		});
 
 		const points = new THREE.Points(geometry, material);

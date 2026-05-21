@@ -106,59 +106,59 @@ export const JusRadarReveal = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
+            transition={{ duration: 1.5 }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
           >
-            {/* Multiple expanding pulses */}
-            {[0, 1, 2].map((i) => (
+            {/* Multiple expanding pulses - Very subtle blue tint */}
+            {[0, 1].map((i) => (
               <motion.div
                 key={i}
-                initial={{ scale: 0, opacity: 0 }}
+                initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ 
-                  scale: [0.5, 6], 
-                  opacity: [0, 0.4, 0] 
+                  scale: [1, 8], 
+                  opacity: [0, 0.15, 0] 
                 }}
                 transition={{ 
-                  duration: 4, 
+                  duration: 6, 
                   ease: "easeOut",
-                  delay: i * 0.8,
+                  delay: i * 2,
                   repeat: Infinity
                 }}
-                className="absolute w-64 h-64 border-[0.5px] border-white/20 rounded-full"
+                className="absolute w-64 h-64 border-[0.5px] border-blue-200/10 rounded-full"
               />
             ))}
             
-            {/* The rotating radar beam */}
+            {/* The rotating radar beam - Very faint and soft */}
             <motion.div
               initial={{ opacity: 0, rotate: 0 }}
               animate={{ 
-                opacity: [0, 0.4, 0.4, 0],
+                opacity: [0, 0.2, 0.2, 0],
                 rotate: 360 
               }}
               transition={{ 
-                duration: 4, 
+                duration: 6, 
                 ease: "linear",
                 repeat: Infinity
               }}
               style={{
-                background: "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.1) 360deg)"
+                background: "conic-gradient(from 0deg, transparent 0deg, rgba(186,230,253,0.05) 360deg)"
               }}
               className="absolute w-[2000px] h-[2000px] rounded-full"
             />
 
-            {/* Scanning line moving down */}
+            {/* Scanning line - Subtle glow instead of hard line */}
             <motion.div
-              initial={{ y: -500, opacity: 0 }}
+              initial={{ y: -600, opacity: 0 }}
               animate={{ 
-                y: [ -600, 600],
-                opacity: [0, 0.3, 0]
+                y: [ -800, 800],
+                opacity: [0, 0.2, 0]
               }}
               transition={{
-                duration: 5,
+                duration: 8,
                 repeat: Infinity,
                 ease: "linear"
               }}
-              className="absolute w-[3000px] h-[2px] bg-gradient-to-r from-transparent via-white/10 to-transparent blur-[1px]"
+              className="absolute w-[4000px] h-[80px] bg-gradient-to-b from-transparent via-blue-200/5 to-transparent blur-[40px]"
             />
           </motion.div>
         )}

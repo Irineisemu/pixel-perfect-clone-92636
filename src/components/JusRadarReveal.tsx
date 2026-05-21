@@ -118,6 +118,7 @@ export const JusRadarReveal = () => {
                 delay: 0.1
               }}
               className="flex flex-col items-center gap-6"
+
             >
               <div className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-primary shadow-[0_0_40px_rgba(255,255,255,0.3)]">
                 <svg

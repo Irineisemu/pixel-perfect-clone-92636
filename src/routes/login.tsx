@@ -59,6 +59,13 @@ function LoginPage() {
       <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
         <DottedSurface className="opacity-40" />
         
+        {/* Glow effect behind the animation */}
+        <div 
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-white/10 blur-[100px] z-10"
+        />
+        
+        
         {/* Gradient overlays for depth */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />
         

@@ -12,52 +12,71 @@ export const JusRadarReveal = () => {
   useEffect(() => {
     let isActive = true;
 
-    // Phase 1: Typing JUSRADAR
-    const type = async () => {
-      for (let i = 0; i <= JUSRADAR.length; i++) {
+    const runAnimation = async () => {
+      while (isActive) {
+        // Reset
+        setDisplayText("");
+        setIsScrambling(false);
+        setIsFinished(false);
+
+        // Phase 1: Typing JUSRADAR
+        for (let i = 0; i <= JUSRADAR.length; i++) {
+          if (!isActive) return;
+          setDisplayText(JUSRADAR.slice(0, i));
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+
+        // Delay before scrambling
         if (!isActive) return;
-        setDisplayText(JUSRADAR.slice(0, i));
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        setIsScrambling(true);
+
+        // Phase 2: Scrambling
+        let iterations = 0;
+        const scramblePromise = new Promise<void>((resolve) => {
+          const interval = setInterval(() => {
+            if (!isActive) {
+              clearInterval(interval);
+              resolve();
+              return;
+            }
+
+            setDisplayText((prev) =>
+              prev
+                .split("")
+                .map((_, i) => {
+                  if (iterations > i * 3 + 15) return JUSRADAR[i];
+                  return CHARS[Math.floor(Math.random() * CHARS.length)];
+                })
+                .join("")
+            );
+
+            iterations++;
+
+            if (iterations > JUSRADAR.length * 3 + 25) {
+              clearInterval(interval);
+              setTimeout(resolve, 500);
+            }
+          }, 40);
+        });
+
+        await scramblePromise;
+        if (!isActive) return;
+
+        // Phase 3: Reveal
+        setIsFinished(true);
+
+        // Phase 4: Wait and Loop
+        await new Promise((resolve) => setTimeout(resolve, 4000)); // Show for 4 seconds
       }
-      
-      // Delay before scrambling
-      if (!isActive) return;
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      setIsScrambling(true);
     };
 
-    type();
+    runAnimation();
 
     return () => {
       isActive = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!isScrambling || isFinished) return;
-
-    let iterations = 0;
-    const interval = setInterval(() => {
-      setDisplayText((prev) =>
-        prev
-          .split("")
-          .map((_, i) => {
-            if (iterations > i * 3 + 15) return JUSRADAR[i];
-            return CHARS[Math.floor(Math.random() * CHARS.length)];
-          })
-          .join("")
-      );
-
-      iterations++;
-
-      if (iterations > JUSRADAR.length * 3 + 25) {
-        clearInterval(interval);
-        setTimeout(() => setIsFinished(true), 500);
-      }
-    }, 40);
-
-    return () => clearInterval(interval);
-  }, [isScrambling, isFinished]);
 
   return (
     <div className="flex flex-col items-center justify-center space-y-8 w-full max-w-lg min-h-[400px]">

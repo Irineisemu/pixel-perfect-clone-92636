@@ -12,52 +12,75 @@ export const JusRadarReveal = () => {
   useEffect(() => {
     let isActive = true;
 
-    // Phase 1: Typing JUSRADAR
-    const type = async () => {
-      for (let i = 0; i <= JUSRADAR.length; i++) {
+    const runAnimation = async () => {
+      while (isActive) {
+        // Step 1: Reveal Text
+        setIsFinished(false);
+        setIsScrambling(false);
+        setDisplayText("");
+        // Small delay to ensure exit animation finishes
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
         if (!isActive) return;
-        setDisplayText(JUSRADAR.slice(0, i));
-        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        // Phase 1: Typing JUSRADAR
+        for (let i = 0; i <= JUSRADAR.length; i++) {
+          if (!isActive) return;
+          setDisplayText(JUSRADAR.slice(0, i));
+          await new Promise((resolve) => setTimeout(resolve, 800 / JUSRADAR.length)); // Smooth typing speed
+        }
+
+        // Delay before scrambling
+        if (!isActive) return;
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        setIsScrambling(true);
+
+        // Phase 2: Scrambling
+        let iterations = 0;
+        const scramblePromise = new Promise<void>((resolve) => {
+          const interval = setInterval(() => {
+            if (!isActive) {
+              clearInterval(interval);
+              resolve();
+              return;
+            }
+
+            setDisplayText((prev) =>
+              prev
+                .split("")
+                .map((_, i) => {
+                  if (iterations > i * 3 + 20) return JUSRADAR[i];
+                  return CHARS[Math.floor(Math.random() * CHARS.length)];
+                })
+                .join("")
+            );
+
+            iterations++;
+
+            if (iterations > JUSRADAR.length * 3 + 30) {
+              clearInterval(interval);
+              setTimeout(resolve, 400);
+            }
+          }, 40);
+        });
+
+        await scramblePromise;
+        if (!isActive) return;
+
+        // Phase 3: Reveal Logo
+        setIsFinished(true);
+
+        // Phase 4: Wait and Loop
+        await new Promise((resolve) => setTimeout(resolve, 5000)); // Show for 5 seconds
       }
-      
-      // Delay before scrambling
-      if (!isActive) return;
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      setIsScrambling(true);
     };
 
-    type();
+    runAnimation();
 
     return () => {
       isActive = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!isScrambling || isFinished) return;
-
-    let iterations = 0;
-    const interval = setInterval(() => {
-      setDisplayText((prev) =>
-        prev
-          .split("")
-          .map((_, i) => {
-            if (iterations > i * 3 + 15) return JUSRADAR[i];
-            return CHARS[Math.floor(Math.random() * CHARS.length)];
-          })
-          .join("")
-      );
-
-      iterations++;
-
-      if (iterations > JUSRADAR.length * 3 + 25) {
-        clearInterval(interval);
-        setTimeout(() => setIsFinished(true), 500);
-      }
-    }, 40);
-
-    return () => clearInterval(interval);
-  }, [isScrambling, isFinished]);
 
   return (
     <div className="flex flex-col items-center justify-center space-y-8 w-full max-w-lg min-h-[400px]">
@@ -68,9 +91,9 @@ export const JusRadarReveal = () => {
               key="text"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, filter: "blur(8px)" }}
-              transition={{ duration: 0.4 }}
-              className="text-4xl md:text-6xl font-bold tracking-[0.2em] text-white font-mono"
+              exit={{ opacity: 0, y: -20, filter: "blur(12px)", scale: 0.9 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="text-4xl md:text-6xl font-bold tracking-[0.25em] text-white font-mono"
             >
               {displayText}
               {!isScrambling && (
@@ -86,15 +109,15 @@ export const JusRadarReveal = () => {
               key="logo"
               initial={{ opacity: 0, scale: 0.8, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8, y: -30, filter: "blur(15px)" }}
               transition={{ 
-                type: "spring", 
-                stiffness: 200, 
-                damping: 20,
-                delay: 0.1
+                opacity: { duration: 0.6 },
+                scale: { duration: 0.6 },
+                y: { type: "spring", stiffness: 100, damping: 15 }
               }}
               className="flex flex-col items-center gap-6"
             >
-              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-primary shadow-[0_0_40px_rgba(255,255,255,0.3)]">
+              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-primary shadow-[0_0_50px_rgba(255,255,255,0.25)]">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-12 w-12"

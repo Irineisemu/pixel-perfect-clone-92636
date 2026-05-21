@@ -6,9 +6,8 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, User, Gavel, Check, X } from "lucide-react";
+import { Mail, Lock, User, Check, X } from "lucide-react";
 
-import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/signup")({
   component: SignupPage,
@@ -67,24 +66,7 @@ function SignupPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />
         
         <div className="relative z-20 max-w-lg text-primary-foreground text-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="flex justify-center mb-8">
-              <div className="h-24 w-24 bg-primary-foreground/10 rounded-3xl flex items-center justify-center backdrop-blur-sm border border-primary-foreground/20">
-                <Gavel className="h-12 w-12 text-primary-foreground" />
-              </div>
-            </div>
-            <h2 className="text-4xl font-bold leading-tight mb-6">
-              A revolução no acompanhamento processual.
-            </h2>
-            <p className="text-lg text-primary-foreground/80 leading-relaxed font-light">
-              Junte-se a milhares de advogados que já utilizam o JusRadar para 
-              otimizar sua rotina e focar no que realmente importa: a advocacia.
-            </p>
-          </motion.div>
+          {/* Content removed per user request */}
         </div>
       </div>
 
@@ -92,10 +74,6 @@ function SignupPage() {
       <div className="flex flex-1 flex-col justify-center items-center px-6 py-12 lg:px-8 bg-card">
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <div className="lg:hidden flex items-center gap-2 mb-8">
-              <Gavel className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold tracking-tight text-foreground">JusRadar</span>
-            </div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Crie sua conta
             </h1>

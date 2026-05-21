@@ -6,9 +6,8 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, Eye, EyeOff, Gavel } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 
-import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -61,31 +60,7 @@ function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />
         
         <div className="relative z-20 max-w-lg text-primary-foreground text-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-8"
-          >
-            <div className="flex justify-center mb-8">
-              <div className="h-24 w-24 bg-primary-foreground/10 rounded-3xl flex items-center justify-center backdrop-blur-sm border border-primary-foreground/20">
-                <Gavel className="h-12 w-12 text-primary-foreground" />
-              </div>
-            </div>
-            <h2 className="text-4xl font-bold leading-tight mb-6">
-              Acompanhe seus processos com precisão.
-            </h2>
-            <p className="text-lg text-primary-foreground/80 leading-relaxed font-light">
-              O JusRadar monitora automaticamente as movimentações nos tribunais, 
-              garantindo que você nunca perca um prazo importante.
-            </p>
-          </motion.div>
-          
-          <div className="flex justify-center gap-3 mt-12">
-            <div className="h-1.5 w-8 bg-primary-foreground rounded-full" />
-            <div className="h-1.5 w-2 bg-primary-foreground/40 rounded-full" />
-            <div className="h-1.5 w-2 bg-primary-foreground/40 rounded-full" />
-          </div>
+          {/* Content removed per user request */}
         </div>
       </div>
 
@@ -93,10 +68,6 @@ function LoginPage() {
       <div className="flex flex-1 flex-col justify-center items-center px-6 py-12 lg:px-8 bg-card">
         <div className="w-full max-w-sm">
           <div className="mb-10">
-            <div className="lg:hidden flex items-center gap-2 mb-8">
-              <Gavel className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold tracking-tight">JusRadar</span>
-            </div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Bem-vindo de volta
             </h1>

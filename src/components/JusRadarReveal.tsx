@@ -70,7 +70,7 @@ export const JusRadarReveal = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, filter: "blur(8px)" }}
               transition={{ duration: 0.4 }}
-              className="text-4xl md:text-6xl font-bold tracking-[0.2em] text-white font-mono"
+              className="text-4xl md:text-6xl font-bold tracking-[0.2em] text-white font-mono bg-red-500"
             >
               {displayText}
               {!isScrambling && (

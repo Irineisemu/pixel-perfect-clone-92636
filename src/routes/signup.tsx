@@ -3,6 +3,12 @@ import { useState, FormEvent, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Mail, Lock, User, Gavel, Check, X } from "lucide-react";
+import { BackgroundPaths } from "@/components/ui/background-paths";
+import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/signup")({
   component: SignupPage,
@@ -20,8 +26,22 @@ function SignupPage() {
     if (!loading && user) navigate({ to: "/" });
   }, [user, loading, navigate]);
 
+  const passwordStrength = {
+    length: password.length >= 8,
+    upper: /[A-Z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[^A-Za-z0-9]/.test(password),
+  };
+
+  const strengthCount = Object.values(passwordStrength).filter(Boolean).length;
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (strengthCount < 2) {
+      toast.error("Senha fraca", { description: "Sua senha precisa ser mais forte." });
+      return;
+    }
+
     setSubmitting(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -41,43 +61,152 @@ function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen grid place-items-center bg-zinc-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="inline-grid h-10 w-10 place-items-center rounded-md bg-zinc-900 text-white mx-auto">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3v9l6 3" />
-            </svg>
-          </div>
-          <h1 className="mt-3 font-display text-2xl tracking-tight text-zinc-900">Criar conta</h1>
-          <p className="mt-1 text-sm text-zinc-500">Comece a monitorar processos em segundos.</p>
+    <div className="flex min-h-screen w-full overflow-hidden bg-background">
+      {/* Left Panel */}
+      <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
+        <div className="absolute inset-0 z-10 opacity-40">
+          <BackgroundPaths />
         </div>
-        <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-          <div>
-            <label className="text-xs font-medium uppercase tracking-wide text-zinc-600">Nome</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name"
-              className="mt-1 w-full h-10 px-3 rounded-md border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />
+        
+        <div className="relative z-20 max-w-lg text-primary-foreground text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="flex justify-center mb-8">
+              <div className="h-24 w-24 bg-primary-foreground/10 rounded-3xl flex items-center justify-center backdrop-blur-sm border border-primary-foreground/20">
+                <Gavel className="h-12 w-12 text-primary-foreground" />
+              </div>
+            </div>
+            <h2 className="text-4xl font-bold leading-tight mb-6">
+              A revolução no acompanhamento processual.
+            </h2>
+            <p className="text-lg text-primary-foreground/80 leading-relaxed font-light">
+              Junte-se a milhares de advogados que já utilizam o JusRadar para 
+              otimizar sua rotina e focar no que realmente importa: a advocacia.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Right Panel */}
+      <div className="flex flex-1 flex-col justify-center items-center px-6 py-12 lg:px-8 bg-card">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <div className="lg:hidden flex items-center gap-2 mb-8">
+              <Gavel className="h-8 w-8 text-primary" />
+              <span className="text-2xl font-bold tracking-tight text-foreground">JusRadar</span>
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+              Crie sua conta
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Comece agora sua jornada com o JusRadar.
+            </p>
           </div>
-          <div>
-            <label className="text-xs font-medium uppercase tracking-wide text-zinc-600">E-mail</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-              className="mt-1 w-full h-10 px-3 rounded-md border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400" />
-          </div>
-          <div>
-            <label className="text-xs font-medium uppercase tracking-wide text-zinc-600">Senha</label>
-            <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password"
-              className="mt-1 w-full h-10 px-3 rounded-md border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400" />
-            <p className="mt-1 text-[11px] text-zinc-500">Mínimo 6 caracteres.</p>
-          </div>
-          <button type="submit" disabled={submitting}
-            className="w-full h-10 rounded-md bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition disabled:opacity-60">
-            {submitting ? "Criando…" : "Criar conta"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-sm text-zinc-600">
-          Já tem conta? <Link to="/login" className="font-medium text-zinc-900 hover:underline">Entrar</Link>
-        </p>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Nome completo</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Seu nome"
+                  className="pl-10 h-11 rounded-xl"
+                  autoComplete="name"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">E-mail</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  className="pl-10 h-11 rounded-xl"
+                  autoComplete="email"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Senha</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="pl-10 h-11 rounded-xl"
+                  autoComplete="new-password"
+                />
+              </div>
+              
+              {password.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div
+                        key={i}
+                        className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+                          i <= strengthCount ? "bg-primary" : "bg-muted"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                    <div className={`text-[10px] flex items-center gap-1 ${passwordStrength.length ? "text-primary" : "text-muted-foreground"}`}>
+                      {passwordStrength.length ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />} 8+ caracteres
+                    </div>
+                    <div className={`text-[10px] flex items-center gap-1 ${passwordStrength.upper ? "text-primary" : "text-muted-foreground"}`}>
+                      {passwordStrength.upper ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />} Letra maiúscula
+                    </div>
+                    <div className={`text-[10px] flex items-center gap-1 ${passwordStrength.number ? "text-primary" : "text-muted-foreground"}`}>
+                      {passwordStrength.number ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />} Número
+                    </div>
+                    <div className={`text-[10px] flex items-center gap-1 ${passwordStrength.special ? "text-primary" : "text-muted-foreground"}`}>
+                      {passwordStrength.special ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />} Símbolo
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-11 rounded-xl text-sm font-bold shadow-sm mt-4"
+            >
+              {submitting ? "Criando conta..." : "Criar conta"}
+            </Button>
+          </form>
+
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Já tem uma conta?{" "}
+            <Link
+              to="/login"
+              className="font-bold text-primary hover:underline"
+            >
+              Entrar
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

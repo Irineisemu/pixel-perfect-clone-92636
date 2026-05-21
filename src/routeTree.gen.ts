@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AssinaturaRouteImport } from './routes/assinatura'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedJobsRouteImport } from './routes/_authenticated/jobs'
@@ -32,6 +33,11 @@ const SignupRoute = SignupRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssinaturaRoute = AssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -101,6 +107,7 @@ const AuthenticatedAlvosTargetIdDescobertaRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/assinatura': typeof AssinaturaRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/alvos': typeof AuthenticatedAlvosRouteWithChildren
@@ -115,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/api/public/ingestion/tick': typeof ApiPublicIngestionTickRoute
 }
 export interface FileRoutesByTo {
+  '/assinatura': typeof AssinaturaRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/alvos': typeof AuthenticatedAlvosRouteWithChildren
@@ -132,6 +140,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/assinatura': typeof AssinaturaRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_authenticated/alvos': typeof AuthenticatedAlvosRouteWithChildren
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assinatura'
     | '/login'
     | '/signup'
     | '/alvos'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/api/public/ingestion/tick'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/assinatura'
     | '/login'
     | '/signup'
     | '/alvos'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/assinatura'
     | '/login'
     | '/signup'
     | '/_authenticated/alvos'
@@ -197,6 +209,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AssinaturaRoute: typeof AssinaturaRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   ApiPublicDebugDatajudRoute: typeof ApiPublicDebugDatajudRoute
@@ -219,6 +232,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assinatura': {
+      id: '/assinatura'
+      path: '/assinatura'
+      fullPath: '/assinatura'
+      preLoaderRoute: typeof AssinaturaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -344,6 +364,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AssinaturaRoute: AssinaturaRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   ApiPublicDebugDatajudRoute: ApiPublicDebugDatajudRoute,
@@ -354,3 +375,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, User, Gavel, Check, X } from "lucide-react";
-import { BackgroundPaths } from "@/components/ui/background-paths";
+
 import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/signup")({
@@ -64,9 +64,6 @@ function SignupPage() {
     <div className="flex min-h-screen w-full overflow-hidden bg-background">
       {/* Left Panel */}
       <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
-        <div className="absolute inset-0 z-10 opacity-40">
-          <BackgroundPaths />
-        </div>
         <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary to-black/20 z-0" />
         
         <div className="relative z-20 max-w-lg text-primary-foreground text-center">

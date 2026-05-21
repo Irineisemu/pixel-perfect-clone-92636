@@ -14,10 +14,14 @@ export const JusRadarReveal = () => {
 
     const runAnimation = async () => {
       while (isActive) {
-        // Reset
-        setDisplayText("");
-        setIsScrambling(false);
+        // Reset and wait for exit transition
         setIsFinished(false);
+        setIsScrambling(false);
+        setDisplayText("");
+        await new Promise((resolve) => setTimeout(resolve, 600)); // Wait for logo exit
+
+        if (!isActive) return;
+
 
         // Phase 1: Typing JUSRADAR
         for (let i = 0; i <= JUSRADAR.length; i++) {

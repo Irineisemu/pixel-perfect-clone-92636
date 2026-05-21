@@ -25,13 +25,12 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 		// Scene setup
 		const scene = new THREE.Scene();
 		
-		// Orthographic camera ensures we fill the rectangle precisely
 		const camera = new THREE.OrthographicCamera(
 			width / -2, width / 2,
 			height / 2, height / -2,
-			1, 1000
+			1, 2000
 		);
-		camera.position.z = 500;
+		camera.position.z = 1000;
 
 		const renderer = new THREE.WebGLRenderer({
 			alpha: true,
@@ -43,14 +42,13 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 
 		containerRef.current.appendChild(renderer.domElement);
 
-		// Grid parameters - denser for a "curtain" feel
+		// Grid parameters - Denser vertical for curtain feel
 		const DOT_SPACING = 20;
 		const AMOUNTX = Math.ceil(width / DOT_SPACING) + 5;
-		const AMOUNTY = Math.ceil(height / DOT_SPACING) + 5;
+		const AMOUNTY = Math.ceil(height / (DOT_SPACING * 0.5)) + 5; // More dots vertically for smoother curtain folds
 
 		const positions = new Float32Array(AMOUNTX * AMOUNTY * 3);
 		const colors = new Float32Array(AMOUNTX * AMOUNTY * 3);
-		const sizes = new Float32Array(AMOUNTX * AMOUNTY);
 
 		const geometry = new THREE.BufferGeometry();
 
@@ -58,17 +56,14 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			for (let iy = 0; iy < AMOUNTY; iy++) {
 				const i = ix * AMOUNTY + iy;
 				
-				// Position dots to cover the whole area
 				positions[i * 3] = (ix - AMOUNTX / 2) * DOT_SPACING;
-				positions[i * 3 + 1] = (iy - AMOUNTY / 2) * DOT_SPACING;
+				positions[i * 3 + 1] = (iy - AMOUNTY / 2) * (DOT_SPACING * 0.5);
 				positions[i * 3 + 2] = 0;
 
-				// Light blue / White colors
-				colors[i * 3] = 0.8;
-				colors[i * 3 + 1] = 0.9;
-				colors[i * 3 + 2] = 1.0;
-				
-				sizes[i] = 2;
+				// Base color
+				colors[i * 3] = 1;
+				colors[i * 3 + 1] = 1;
+				colors[i * 3 + 2] = 1;
 			}
 		}
 
@@ -76,10 +71,10 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 		geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
 		const material = new THREE.PointsMaterial({
-			size: 2.5,
+			size: 2,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.5,
+			opacity: 0.6,
 			blending: THREE.AdditiveBlending,
 		});
 
@@ -93,26 +88,31 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			animationId = requestAnimationFrame(animate);
 
 			const positions = geometry.attributes.position.array as Float32Array;
+			const colors = geometry.attributes.color.array as Float32Array;
 			
 			for (let ix = 0; ix < AMOUNTX; ix++) {
 				for (let iy = 0; iy < AMOUNTY; iy++) {
 					const i = ix * AMOUNTY + iy;
 					
-					// Curtain effect: Wave descending from top
-					// iy increases as we go "up" in the coordinate system, 
-					// so we reverse the logic or use it to create a top-down flow.
-					const wave = Math.sin((iy * 0.2) + count) * 15;
-					const wave2 = Math.sin((ix * 0.1) + (count * 0.5)) * 10;
+					// Curtain flow: descending wave
+					// iy is our vertical index
+					const wave = Math.sin((iy * 0.08) - count) * 25;
+					const verticalFold = Math.sin((ix * 0.2) + (count * 0.3)) * 15;
 					
-					positions[i * 3 + 2] = wave + wave2;
+					positions[i * 3 + 2] = wave + verticalFold;
 					
-					// Optional: modulate opacity based on the wave to create "curtain" light stripes
+					// Light effect on folds
+					const brightness = 0.3 + (Math.sin((iy * 0.08) - count) * 0.35) + (Math.sin((ix * 0.2) + (count * 0.3)) * 0.2);
+					colors[i * 3] = 0.6 * brightness;
+					colors[i * 3 + 1] = 0.8 * brightness;
+					colors[i * 3 + 2] = 1.0 * brightness;
 				}
 			}
 
 			geometry.attributes.position.needsUpdate = true;
+			geometry.attributes.color.needsUpdate = true;
 			renderer.render(scene, camera);
-			count += 0.04;
+			count += 0.03;
 		};
 
 		const handleResize = () => {

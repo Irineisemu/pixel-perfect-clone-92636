@@ -502,27 +502,59 @@ function CreateDrawer({ open, mode, initial, onClose, onSaved, radarLimitReached
 
 function RowKebab({ onEdit, onDuplicate, onDelete }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<any>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  const computePos = () => {
+    const el = btnRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const menuW = 176; // w-44
+    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, r.right - menuW));
+    const top = r.bottom + 4;
+    setPos({ top, left });
+  };
+
   useEffect(() => {
-    const onDoc = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    if (!open) return;
+    computePos();
+    const onDoc = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (menuRef.current?.contains(t) || btnRef.current?.contains(t)) return;
+      setOpen(false);
+    };
+    const onScrollOrResize = () => setOpen(false);
     document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, []);
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      window.removeEventListener("scroll", onScrollOrResize, true);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
+  }, [open]);
+
   return (
-    <div ref={ref} className="relative">
-      <button onClick={(e) => { e.stopPropagation(); setOpen((s) => !s); }} aria-label="Ações"
+    <>
+      <button ref={btnRef} onClick={(e) => { e.stopPropagation(); setOpen((s) => !s); }} aria-label="Ações"
         className="grid h-7 w-7 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
         <Icon name="more-horizontal" className="h-4 w-4" />
       </button>
-      {open && (
-        <div className="absolute right-0 mt-1 w-44 rounded-lg border border-zinc-200 bg-white shadow-lg p-1 text-[13px] z-10">
+      {open && pos && (
+        <div
+          ref={menuRef}
+          style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 9999 }}
+          onClick={(e) => e.stopPropagation()}
+          className="w-44 rounded-lg border border-zinc-200 bg-white shadow-lg p-1 text-[13px]"
+        >
           <button onClick={(e) => { e.stopPropagation(); setOpen(false); onEdit(); }} className="w-full text-left px-2.5 py-1.5 rounded hover:bg-zinc-50 inline-flex items-center gap-2"><Icon name="edit" className="h-3.5 w-3.5" />Editar</button>
           <button onClick={(e) => { e.stopPropagation(); setOpen(false); onDuplicate(); }} className="w-full text-left px-2.5 py-1.5 rounded hover:bg-zinc-50 inline-flex items-center gap-2"><Icon name="copy" className="h-3.5 w-3.5" />Duplicar</button>
           <div className="h-px bg-zinc-100 my-1" />
           <button onClick={(e) => { e.stopPropagation(); setOpen(false); onDelete(); }} className="w-full text-left px-2.5 py-1.5 rounded hover:bg-red-50 text-red-600 inline-flex items-center gap-2"><Icon name="trash" className="h-3.5 w-3.5" />Excluir</button>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

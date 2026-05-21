@@ -79,14 +79,13 @@ export const JusRadarReveal = () => {
         setShowSweep(true);
         
         // Let the sweep run for a significant time
-        await new Promise((resolve) => setTimeout(resolve, 6000)); 
+        await new Promise((resolve) => setTimeout(resolve, 8000)); 
         
         if (!isActive) return;
         setShowSweep(false);
 
-        // Allow some time for the sweep's AnimatePresence exit to finish 
-        // and show the static logo before restarting
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+        // Transition out of logo reveal phase
+        await new Promise((resolve) => setTimeout(resolve, 3000));
       }
     };
 
@@ -105,60 +104,68 @@ export const JusRadarReveal = () => {
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.5 }}
+            exit={{ opacity: 0, filter: "blur(20px)" }}
+            transition={{ duration: 2, ease: "easeInOut" }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
           >
-            {/* Multiple expanding pulses - Very subtle blue tint */}
-            {[0, 1].map((i) => (
+            {/* Multiple expanding pulses - More of them for a continuous feel */}
+            {[0, 1, 2].map((i) => (
               <motion.div
                 key={i}
-                initial={{ scale: 0.5, opacity: 0 }}
+                initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ 
-                  scale: [1, 8], 
-                  opacity: [0, 0.15, 0] 
+                  scale: [1, 12], 
+                  opacity: [0, 0.1, 0.1, 0] 
                 }}
                 transition={{ 
-                  duration: 6, 
+                  duration: 8, 
                   ease: "easeOut",
-                  delay: i * 2,
-                  repeat: Infinity
+                  delay: i * 2.5,
+                  repeat: Infinity,
+                  repeatType: "loop"
                 }}
-                className="absolute w-64 h-64 border-[0.5px] border-blue-200/10 rounded-full"
+                className="absolute w-40 h-40 border-[1px] border-blue-400/10 rounded-full"
               />
             ))}
             
-            {/* The rotating radar beam - Very faint and soft */}
+            {/* The rotating radar beam - More presence and smoother rotation */}
             <motion.div
               initial={{ opacity: 0, rotate: 0 }}
               animate={{ 
-                opacity: [0, 0.2, 0.2, 0],
+                opacity: [0, 0.15, 0.15, 0],
                 rotate: 360 
               }}
               transition={{ 
-                duration: 6, 
+                duration: 4, 
                 ease: "linear",
                 repeat: Infinity
               }}
               style={{
-                background: "conic-gradient(from 0deg, transparent 0deg, rgba(186,230,253,0.05) 360deg)"
+                background: "conic-gradient(from 0deg, transparent 0deg, rgba(59,130,246,0.1) 60deg, transparent 120deg)"
               }}
-              className="absolute w-[2000px] h-[2000px] rounded-full"
+              className="absolute w-[1500px] h-[1500px] rounded-full"
             />
 
-            {/* Scanning line - Subtle glow instead of hard line */}
+            {/* Scanning line - Slower and more "atmospheric" */}
             <motion.div
-              initial={{ y: -600, opacity: 0 }}
+              initial={{ y: -500, opacity: 0 }}
               animate={{ 
-                y: [ -800, 800],
-                opacity: [0, 0.2, 0]
+                y: [-800, 800],
+                opacity: [0, 0.1, 0]
               }}
               transition={{
-                duration: 8,
+                duration: 6,
                 repeat: Infinity,
-                ease: "linear"
+                ease: "easeInOut"
               }}
-              className="absolute w-[4000px] h-[80px] bg-gradient-to-b from-transparent via-blue-200/5 to-transparent blur-[40px]"
+              className="absolute w-[3000px] h-[150px] bg-gradient-to-b from-transparent via-blue-400/5 to-transparent blur-[60px]"
+            />
+
+            {/* Central static glow to ground the logo */}
+            <motion.div 
+              animate={{ opacity: [0.1, 0.3, 0.1] }}
+              transition={{ duration: 4, repeat: Infinity }}
+              className="absolute size-[300px] rounded-full bg-blue-500/[0.03] blur-[80px]"
             />
           </motion.div>
         )}

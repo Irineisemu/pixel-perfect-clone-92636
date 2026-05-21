@@ -95,38 +95,57 @@ export const JusRadarReveal = () => {
       {/* Radar Sweep Effect */}
       <AnimatePresence>
         {showSweep && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-            {/* The circular sweep line */}
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ 
-                scale: [0, 4], 
-                opacity: [0, 0.5, 0] 
-              }}
-              transition={{ 
-                duration: 2.5, 
-                ease: "easeOut",
-                repeat: 1,
-                repeatDelay: 0.5
-              }}
-              className="absolute w-64 h-64 border border-white/40 rounded-full"
-            />
-            {/* The rotating radar beam */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible">
+            {/* Multiple expanding pulses */}
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ 
+                  scale: [0.5, 6], 
+                  opacity: [0, 0.4, 0] 
+                }}
+                transition={{ 
+                  duration: 3, 
+                  ease: "easeOut",
+                  delay: i * 0.4,
+                  repeat: Infinity
+                }}
+                className="absolute w-64 h-64 border-[0.5px] border-white/30 rounded-full"
+              />
+            ))}
+            
+            {/* The rotating radar beam - very large to cover background */}
             <motion.div
               initial={{ opacity: 0, rotate: 0 }}
               animate={{ 
-                opacity: [0, 1, 1, 0],
+                opacity: [0, 0.6, 0.6, 0],
                 rotate: 360 
               }}
               transition={{ 
-                duration: 2, 
+                duration: 2.5, 
                 ease: "linear",
-                repeat: 1
+                repeat: Infinity
               }}
               style={{
-                background: "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.2) 360deg)"
+                background: "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.15) 360deg)"
               }}
-              className="absolute w-[800px] h-[800px] rounded-full"
+              className="absolute w-[2000px] h-[2000px] rounded-full"
+            />
+
+            {/* Scanning line moving down */}
+            <motion.div
+              initial={{ y: -500, opacity: 0 }}
+              animate={{ 
+                y: [ -500, 500],
+                opacity: [0, 0.5, 0]
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "linear"
+              }}
+              className="absolute w-[3000px] h-[1px] bg-white/20 blur-[2px]"
             />
           </div>
         )}

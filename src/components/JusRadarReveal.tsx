@@ -197,7 +197,7 @@ export const JusRadarReveal = () => {
               }}
               className="flex flex-col items-center gap-6"
             >
-              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-primary shadow-[0_0_50px_rgba(255,255,255,0.25)]">
+              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-primary shadow-[0_0_40px_rgba(59,130,246,0.3)]">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-12 w-12"

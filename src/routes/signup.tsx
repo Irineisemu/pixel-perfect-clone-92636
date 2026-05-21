@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, User, Check, X } from "lucide-react";
+import { JusRadarReveal } from "@/components/JusRadarReveal";
+
 
 
 export const Route = createFileRoute("/signup")({

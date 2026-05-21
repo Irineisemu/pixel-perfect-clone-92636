@@ -9,9 +9,9 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const sceneRef = useRef<{
 		scene: THREE.Scene;
-		camera: THREE.PerspectiveCamera;
+		camera: THREE.OrthographicCamera;
 		renderer: THREE.WebGLRenderer;
-		particles: THREE.Points[];
+		points: THREE.Points;
 		animationId: number;
 		count: number;
 	} | null>(null);
@@ -19,156 +19,136 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 	useEffect(() => {
 		if (!containerRef.current) return;
 
-		const SEPARATION = 45;
-		const AMOUNTX = 250;
-		const AMOUNTY = 250;
+		const width = containerRef.current.clientWidth;
+		const height = containerRef.current.clientHeight;
 
 		// Scene setup
 		const scene = new THREE.Scene();
 		
-		// Use a color that matches the primary blue but can be transparent
-		const sceneBgColor = new THREE.Color(0x0066FF);
-		scene.fog = new THREE.Fog(sceneBgColor, 500, 15000);
-
-		const camera = new THREE.PerspectiveCamera(
-			90, // Wider field of view to fill more space
-			window.innerWidth / window.innerHeight,
-			1,
-			40000,
+		// Orthographic camera ensures we fill the rectangle precisely
+		const camera = new THREE.OrthographicCamera(
+			width / -2, width / 2,
+			height / 2, height / -2,
+			1, 1000
 		);
-		camera.position.set(0, 3000, 5000);
-		camera.lookAt(0, 0, -2000);
-		camera.rotation.x = -0.6;
+		camera.position.z = 500;
 
 		const renderer = new THREE.WebGLRenderer({
 			alpha: true,
 			antialias: true,
 		});
 		renderer.setPixelRatio(window.devicePixelRatio);
-		renderer.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
+		renderer.setSize(width, height);
 		renderer.setClearColor(0x000000, 0);
 
 		containerRef.current.appendChild(renderer.domElement);
 
-		// Create particles
-		const positions: number[] = [];
-		const colors: number[] = [];
+		// Grid parameters
+		const DOT_SPACING = 30;
+		const AMOUNTX = Math.ceil(width / DOT_SPACING) + 2;
+		const AMOUNTY = Math.ceil(height / DOT_SPACING) + 2;
 
-		// Create geometry for all particles
+		const positions = new Float32Array(AMOUNTX * AMOUNTY * 3);
+		const colors = new Float32Array(AMOUNTX * AMOUNTY * 3);
+		const sizes = new Float32Array(AMOUNTX * AMOUNTY);
+
 		const geometry = new THREE.BufferGeometry();
 
 		for (let ix = 0; ix < AMOUNTX; ix++) {
 			for (let iy = 0; iy < AMOUNTY; iy++) {
-				const x = ix * SEPARATION - (AMOUNTX * SEPARATION) / 2;
-				const y = 0; // Will be animated
-				const z = iy * SEPARATION - (AMOUNTY * SEPARATION) / 2;
-
-				positions.push(x, y, z);
+				const i = ix * AMOUNTY + iy;
 				
-				// White/Light dots for the primary background
-				colors.push(1, 1, 1);
+				// Position dots to cover the whole area
+				positions[i * 3] = (ix - AMOUNTX / 2) * DOT_SPACING;
+				positions[i * 3 + 1] = (iy - AMOUNTY / 2) * DOT_SPACING;
+				positions[i * 3 + 2] = 0;
+
+				// Light blue / White colors
+				colors[i * 3] = 0.8;
+				colors[i * 3 + 1] = 0.9;
+				colors[i * 3 + 2] = 1.0;
+				
+				sizes[i] = 2;
 			}
 		}
 
-		geometry.setAttribute(
-			'position',
-			new THREE.Float32BufferAttribute(positions, 3),
-		);
-		geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+		geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+		geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-		// Create material
 		const material = new THREE.PointsMaterial({
-			size: 5,
+			size: 3,
 			vertexColors: true,
 			transparent: true,
-			opacity: 0.5,
-			sizeAttenuation: true,
+			opacity: 0.4,
 		});
 
-		// Create points object
 		const points = new THREE.Points(geometry, material);
 		scene.add(points);
 
 		let count = 0;
 		let animationId = 0;
 
-		// Animation function
 		const animate = () => {
 			animationId = requestAnimationFrame(animate);
 
-			const positionAttribute = geometry.attributes.position;
-			const positions = positionAttribute.array as Float32Array;
-
-			let i = 0;
+			const positions = geometry.attributes.position.array as Float32Array;
+			
 			for (let ix = 0; ix < AMOUNTX; ix++) {
 				for (let iy = 0; iy < AMOUNTY; iy++) {
-					const index = i * 3;
-
-					// Very subtle and uniform waves
-					positions[index + 1] =
-						Math.sin((ix + count) * 0.1) * 40 +
-						Math.cos((iy + count) * 0.15) * 40;
-
-					i++;
+					const i = ix * AMOUNTY + iy;
+					
+					// Curtain effect: Wave descending from top
+					// iy increases as we go "up" in the coordinate system, 
+					// so we reverse the logic or use it to create a top-down flow.
+					const wave = Math.sin((iy * 0.2) + count) * 15;
+					const wave2 = Math.sin((ix * 0.1) + (count * 0.5)) * 10;
+					
+					positions[i * 3 + 2] = wave + wave2;
+					
+					// Optional: modulate opacity based on the wave to create "curtain" light stripes
 				}
 			}
 
-			positionAttribute.needsUpdate = true;
-
+			geometry.attributes.position.needsUpdate = true;
 			renderer.render(scene, camera);
-			count += 0.08; // Slightly faster to feel more "alive"
+			count += 0.04;
 		};
 
-		// Handle window resize
 		const handleResize = () => {
 			if (!containerRef.current) return;
-			const width = containerRef.current.clientWidth;
-			const height = containerRef.current.clientHeight;
-			camera.aspect = width / height;
+			const newWidth = containerRef.current.clientWidth;
+			const newHeight = containerRef.current.clientHeight;
+
+			camera.left = newWidth / -2;
+			camera.right = newWidth / 2;
+			camera.top = newHeight / 2;
+			camera.bottom = newHeight / -2;
 			camera.updateProjectionMatrix();
-			renderer.setSize(width, height);
+
+			renderer.setSize(newWidth, newHeight);
 		};
 
 		window.addEventListener('resize', handleResize);
-
-		// Start animation
 		animate();
 
-		// Store references
 		sceneRef.current = {
 			scene,
 			camera,
 			renderer,
-			particles: [points],
+			points,
 			animationId,
 			count,
 		};
 
-		// Cleanup function
 		return () => {
 			window.removeEventListener('resize', handleResize);
-
 			if (sceneRef.current) {
 				cancelAnimationFrame(sceneRef.current.animationId);
-
-				// Clean up Three.js objects
-				sceneRef.current.scene.traverse((object) => {
-					if (object instanceof THREE.Points) {
-						object.geometry.dispose();
-						if (Array.isArray(object.material)) {
-							object.material.forEach((m) => m.dispose());
-						} else {
-							object.material.dispose();
-						}
-					}
-				});
-
+				sceneRef.current.points.geometry.dispose();
+				(sceneRef.current.points.material as THREE.Material).dispose();
 				sceneRef.current.renderer.dispose();
-
-				if (containerRef.current && sceneRef.current.renderer.domElement) {
-					if (containerRef.current.contains(sceneRef.current.renderer.domElement)) {
-						containerRef.current.removeChild(sceneRef.current.renderer.domElement);
-					}
+				if (containerRef.current?.contains(sceneRef.current.renderer.domElement)) {
+					containerRef.current.removeChild(sceneRef.current.renderer.domElement);
 				}
 			}
 		};

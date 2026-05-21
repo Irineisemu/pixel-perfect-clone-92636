@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const JUSRADAR = "JUSRADAR";
@@ -8,6 +8,7 @@ export const JusRadarReveal = () => {
   const [displayText, setDisplayText] = useState("");
   const [isScrambling, setIsScrambling] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const [showSweep, setShowSweep] = useState(false);
 
   useEffect(() => {
     let isActive = true;
@@ -17,6 +18,7 @@ export const JusRadarReveal = () => {
         // Step 1: Reveal Text
         setIsFinished(false);
         setIsScrambling(false);
+        setShowSweep(false);
         setDisplayText("");
         // Small delay to ensure exit animation finishes
         await new Promise((resolve) => setTimeout(resolve, 800));
@@ -69,9 +71,15 @@ export const JusRadarReveal = () => {
 
         // Phase 3: Reveal Logo
         setIsFinished(true);
+        
+        // Phase 3.5: Trigger Sweep after a short delay
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        setShowSweep(true);
+        await new Promise((resolve) => setTimeout(resolve, 3000)); // Keep sweep active for a bit
+        setShowSweep(false);
 
         // Phase 4: Wait and Loop
-        await new Promise((resolve) => setTimeout(resolve, 5000)); // Show for 5 seconds
+        await new Promise((resolve) => setTimeout(resolve, 1700)); // Wait for total of 5s roughly
       }
     };
 
@@ -83,8 +91,48 @@ export const JusRadarReveal = () => {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-8 w-full max-w-lg min-h-[400px]">
-      <div className="relative h-40 flex items-center justify-center">
+    <div className="flex flex-col items-center justify-center space-y-8 w-full max-w-lg min-h-[400px] relative">
+      {/* Radar Sweep Effect */}
+      <AnimatePresence>
+        {showSweep && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+            {/* The circular sweep line */}
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ 
+                scale: [0, 4], 
+                opacity: [0, 0.5, 0] 
+              }}
+              transition={{ 
+                duration: 2.5, 
+                ease: "easeOut",
+                repeat: 1,
+                repeatDelay: 0.5
+              }}
+              className="absolute w-64 h-64 border border-white/40 rounded-full"
+            />
+            {/* The rotating radar beam */}
+            <motion.div
+              initial={{ opacity: 0, rotate: 0 }}
+              animate={{ 
+                opacity: [0, 1, 1, 0],
+                rotate: 360 
+              }}
+              transition={{ 
+                duration: 2, 
+                ease: "linear",
+                repeat: 1
+              }}
+              style={{
+                background: "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.2) 360deg)"
+              }}
+              className="absolute w-[800px] h-[800px] rounded-full"
+            />
+          </div>
+        )}
+      </AnimatePresence>
+
+      <div className="relative h-40 flex items-center justify-center z-10">
         <AnimatePresence mode="wait">
           {!isFinished ? (
             <motion.h1

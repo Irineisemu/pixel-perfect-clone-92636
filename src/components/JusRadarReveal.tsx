@@ -234,16 +234,14 @@ export const JusRadarReveal = () => {
                 onScanComplete={(id) => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
-                    
-                    // Generate new angle far enough from the current one
-                    const currentAngle = radarAngleMV.get();
-                    const newAngle = (currentAngle + 120 + Math.random() * 160) % 360;
-                    
+                    // Re-spawn within the SAME quadrant (keeps coverage uniform across all 4)
+                    const newAngle = b.quadrant * 90 + 20 + Math.random() * 50;
+
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 130 + Math.random() * 80, // Safe range (130-210px) to push pings further from center
+                      distance: 190 + Math.random() * 50,
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, memo } from "react";
 import { motion, AnimatePresence, useAnimationFrame } from "framer-motion";
 
 const JUSRADAR = "JUSRADAR";
@@ -210,7 +210,7 @@ export const JusRadarReveal = () => {
 
             {/* Realistic Radar Blips */}
             {blips.map((blip) => (
-              <RadarBlip 
+              <BlipController 
                 key={blip.id} 
                 blip={blip} 
                 radarAngle={radarAngle} 
@@ -218,9 +218,6 @@ export const JusRadarReveal = () => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
                     
-                    // Place the new blip at an angle that is BEHIND the current sweep
-                    // so it won't be revealed until the next rotation.
-                    // If radar is at 100, we place it at 90 (or 100 - 30 - random(200))
                     const newAngle = (radarAngle - 40 - Math.random() * 200 + 360) % 360;
                     
                     return {
@@ -309,7 +306,8 @@ export const JusRadarReveal = () => {
   );
 };
 
-const RadarBlip = ({ 
+// Controller handles the detection logic and state
+const BlipController = ({ 
   blip, 
   radarAngle, 
   onScanComplete 
@@ -322,81 +320,78 @@ const RadarBlip = ({
   const [hasBeenDetected, setHasBeenDetected] = useState(false);
 
   useEffect(() => {
+    if (hasBeenDetected) return;
+
     const diff = (radarAngle - blip.angle + 360) % 360;
-    
-    // Trigger when the leading edge (radarAngle) passes the blip
-    if (diff > 0 && diff < 20 && !isDetected && !hasBeenDetected) {
+    if (diff > 0 && diff < 15) {
       setIsDetected(true);
       setHasBeenDetected(true);
       
-      // Stay visible for 5 seconds (cleaner, more time to read)
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setIsDetected(false);
-        // Smoother exit time
         setTimeout(() => onScanComplete(blip.id), 2000);
       }, 5000);
+      
+      return () => clearTimeout(timer);
     }
-  }, [radarAngle, blip.angle, isDetected, hasBeenDetected, blip.id, onScanComplete]);
+  }, [radarAngle, blip.angle, hasBeenDetected, blip.id, onScanComplete]);
 
   return (
     <AnimatePresence>
       {isDetected && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5, filter: "blur(12px)" }}
-          animate={{ 
-            opacity: 1, 
-            scale: 1, 
-            filter: "blur(0px)" 
-          }}
-          exit={{ 
-            opacity: 0, 
-            scale: 0.7, 
-            filter: "blur(15px)",
-            transition: { duration: 1.5, ease: "easeIn" } 
-          }}
-          className="absolute flex flex-col items-center gap-3"
-          style={{
-            left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
-            top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
-            transform: 'translate(-50%, -50%)'
-          }}
-        >
-          {/* Pulsing Dot */}
-          <div className="relative w-3 h-3">
-            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_20px_rgba(59,130,246,0.8)] z-30" />
-            <motion.div 
-              animate={{ 
-                scale: [1, 2.8], 
-                opacity: [0.7, 0],
-                borderWidth: ["2px", "1px"]
-              }}
-              transition={{ 
-                duration: 2, 
-                repeat: Infinity,
-                ease: "easeOut" 
-              }}
-              className="absolute inset-[-4px] border border-blue-400/50 rounded-full" 
-            />
-          </div>
-          
-          {/* Label with smooth entry */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="whitespace-nowrap pointer-events-none"
-          >
-            <div className="flex flex-col items-start bg-blue-950/40 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
-              <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
-              <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
-                {blip.processName}
-              </span>
-            </div>
-            {/* Elegant connector */}
-            <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
-          </motion.div>
-        </motion.div>
+        <RadarBlipVisual blip={blip} />
       )}
     </AnimatePresence>
   );
 };
+
+// Visual component is memoized and doesn't receive radarAngle, 
+// ensuring animations are perfectly smooth and never re-rendered by the sweep
+const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
+        filter: "blur(0px)" 
+      }}
+      exit={{ 
+        opacity: 0, 
+        scale: 0.5, 
+        filter: "blur(12px)",
+        transition: { duration: 1.5 } 
+      }}
+      className="absolute flex flex-col items-center gap-3"
+      style={{
+        left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+        top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+        transform: 'translate(-50%, -50%)'
+      }}
+    >
+      <div className="relative w-3 h-3">
+        <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] z-30" />
+        {/* CSS Ping Animation for rock-solid stability */}
+        <div 
+          className="absolute inset-[-6px] border-2 border-blue-400/40 rounded-full animate-ping"
+          style={{ animationDuration: '2s' }}
+        />
+      </div>
+      
+      <motion.div
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.6 }}
+        className="whitespace-nowrap pointer-events-none"
+      >
+        <div className="flex flex-col items-start bg-blue-950/70 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
+          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
+          <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
+            {blip.processName}
+          </span>
+        </div>
+        <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
+      </motion.div>
+    </motion.div>
+  );
+});

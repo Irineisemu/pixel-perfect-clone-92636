@@ -190,7 +190,7 @@ export const JusRadarReveal = () => {
               />
             ))}
             
-            {/* The rotating radar beam - Stronger leading edge */}
+            {/* The rotating radar beam - Driven by CSS animation for maximum smoothness */}
             <motion.div
               initial={{ rotate: 0 }}
               animate={{ rotate: 360 }}
@@ -208,63 +208,25 @@ export const JusRadarReveal = () => {
               <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left" />
             </motion.div>
 
-            {/* Random "Blips" (Targets) that appear when scanned */}
-            {blips.map((blip, i) => {
-              const { angle, distance, processName } = blip;
-              
-              return (
-                <motion.div
-                  key={`blip-${i}`}
-                  initial={{ opacity: 0, scale: 0, filter: "blur(8px)" }}
-                  animate={{ 
-                    opacity: [0, 1, 1, 0],
-                    scale: [0.7, 1.1, 1.1, 0.7],
-                    filter: ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]
-                  }}
-                  transition={{
-                    duration: 6,
-                    times: [0, 0.15, 0.85, 1],
-                    repeat: Infinity,
-                    delay: i * 1.5,
-                    repeatDelay: 1 + Math.random() * 2
-                  }}
-                  className="absolute flex flex-col items-center gap-2"
-                  style={{
-                    // Use a trick to position on circle while keeping content upright
-                    left: `calc(50% + ${Math.cos(angle * (Math.PI / 180)) * distance}px)`,
-                    top: `calc(50% + ${Math.sin(angle * (Math.PI / 180)) * distance}px)`,
-                    transform: 'translate(-50%, -50%)'
-                  }}
-                >
-                  {/* The actual dot/ping */}
-                  <div className="relative w-2.5 h-2.5">
-                    <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_10px_rgba(59,130,246,1)] z-30" />
-                    <motion.div 
-                      animate={{ scale: [1, 2.5], opacity: [0.6, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                      className="absolute inset-0 bg-blue-400/50 rounded-full" 
-                    />
-                  </div>
-                  
-                  {/* The label */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5, duration: 0.8 }}
-                    className="whitespace-nowrap pointer-events-none"
-                  >
-                    <div className="flex flex-col items-start bg-blue-500/10 backdrop-blur-md border border-blue-400/20 rounded px-2 py-1 shadow-lg">
-                      <span className="text-[8px] uppercase tracking-widest text-blue-400/60 font-mono leading-none mb-1">Processo Detectado</span>
-                      <span className="text-[10px] font-bold text-blue-100 font-mono tracking-wide uppercase">
-                        {processName}
-                      </span>
-                    </div>
-                    {/* Visual connector indicator */}
-                    <div className="w-[1px] h-3 bg-gradient-to-t from-blue-400/40 to-transparent mx-auto mt-[-4px]" />
-                  </motion.div>
-                </motion.div>
-              );
-            })}
+            {/* Realistic Radar Blips */}
+            {blips.map((blip) => (
+              <RadarBlip 
+                key={blip.id} 
+                blip={blip} 
+                radarAngle={radarAngle} 
+                onScanComplete={(id) => {
+                  // After blip is scanned and faded, replace it with a new one at a different position
+                  setBlips(prev => prev.map(b => b.id === id ? {
+                    ...b,
+                    id: Math.random().toString(36).substr(2, 9),
+                    angle: (b.angle + 120 + Math.random() * 120) % 360,
+                    distance: 220 + Math.random() * 200,
+                    processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
+                    lastScannedAt: 0
+                  } : b));
+                }}
+              />
+            ))}
 
             {/* Central static glow to ground the logo */}
             <motion.div 

@@ -50,7 +50,7 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
       attempts++;
       const angleDeg = Math.random() * 360;
       const angleRad = (angleDeg - 90) * Math.PI / 180;
-      const radius = deadZoneRadius + Math.random() * (maxRadius - deadZoneRadius);
+      const radius = Math.sqrt(Math.random() * (maxRadius * maxRadius - deadZoneRadius * deadZoneRadius) + deadZoneRadius * deadZoneRadius);
       
       const x = centerX + Math.cos(angleRad) * radius;
       const y = centerY + Math.sin(angleRad) * radius;

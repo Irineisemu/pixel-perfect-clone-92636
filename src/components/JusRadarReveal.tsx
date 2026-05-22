@@ -188,11 +188,8 @@ export const JusRadarReveal = () => {
             </motion.div>
 
             {/* Random "Blips" (Targets) that appear when scanned */}
-            {[...Array(6)].map((_, i) => {
-              const processName = LEGAL_PROCESSES[i % LEGAL_PROCESSES.length];
-              // Pre-calculate positions to avoid shifts on re-renders within the same sweep
-              const angle = (i * 60) + (Math.random() * 40);
-              const distance = 180 + (Math.random() * 250);
+            {blips.map((blip, i) => {
+              const { angle, distance, processName } = blip;
               
               return (
                 <motion.div

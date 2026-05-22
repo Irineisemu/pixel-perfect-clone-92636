@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, memo } from "react";
 import { motion, AnimatePresence, useAnimationFrame } from "framer-motion";
 
 const JUSRADAR = "JUSRADAR";

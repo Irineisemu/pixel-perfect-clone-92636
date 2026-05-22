@@ -41,7 +41,7 @@ export const JusRadarReveal = () => {
   const [isFinished, setIsFinished] = useState(false);
   const [showSweep, setShowSweep] = useState(false);
   const [blips, setBlips] = useState<BlipData[]>([]);
-  const [radarAngle, setRadarAngle] = useState(0);
+  const radarAngleMV = useMotionValue(0);
   const startTimeRef = useRef<number | null>(null);
   
   // Use useAnimationFrame to update radar angle for perfect sync
@@ -53,7 +53,7 @@ export const JusRadarReveal = () => {
       // 360 degrees in 5 seconds (5000ms)
       const elapsed = time - startTimeRef.current;
       const angle = (elapsed / 5000 * 360) % 360;
-      setRadarAngle(angle);
+      radarAngleMV.set(angle);
     } else {
       startTimeRef.current = null;
     }

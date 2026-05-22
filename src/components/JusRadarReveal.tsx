@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, memo } from "react";
-import { motion, AnimatePresence, useAnimationFrame } from "framer-motion";
+import { motion, AnimatePresence, useAnimationFrame, useMotionValue, MotionValue } from "framer-motion";
 
 const JUSRADAR = "JUSRADAR";
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
@@ -41,7 +41,7 @@ export const JusRadarReveal = () => {
   const [isFinished, setIsFinished] = useState(false);
   const [showSweep, setShowSweep] = useState(false);
   const [blips, setBlips] = useState<BlipData[]>([]);
-  const [radarAngle, setRadarAngle] = useState(0);
+  const radarAngleMV = useMotionValue(0);
   const startTimeRef = useRef<number | null>(null);
   
   // Use useAnimationFrame to update radar angle for perfect sync
@@ -53,7 +53,7 @@ export const JusRadarReveal = () => {
       // 360 degrees in 5 seconds (5000ms)
       const elapsed = time - startTimeRef.current;
       const angle = (elapsed / 5000 * 360) % 360;
-      setRadarAngle(angle);
+      radarAngleMV.set(angle);
     } else {
       startTimeRef.current = null;
     }
@@ -64,9 +64,9 @@ export const JusRadarReveal = () => {
       // Start with 4 blips spread across the radar for more activity
       const initialBlips = [...Array(4)].map((_, i) => ({
         id: Math.random().toString(36).substr(2, 9),
-        // Spread blips roughly in 4 quadrants (90 deg apart)
-        angle: (i * 90) + Math.random() * 45,
-        distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
+        // Spread blips roughly in 4 quadrants (90 deg apart) with better variation
+        angle: (i * 90) + 10 + Math.random() * 70,
+        distance: 130 + Math.random() * 60, // Safe range (130-190px) to stay inside boundaries
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));
@@ -210,10 +210,10 @@ export const JusRadarReveal = () => {
               />
             ))}
             
-            {/* The rotating radar beam - Driven by state for perfect sync */}
+            {/* The rotating radar beam - Driven by MotionValue for zero-lag performance */}
             <motion.div
               style={{ 
-                rotate: radarAngle,
+                rotate: radarAngleMV,
                 background: "conic-gradient(from 0deg, rgba(59,130,246,0.2) 0deg, rgba(59,130,246,0.1) 20deg, transparent 90deg)"
               }}
               className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"
@@ -227,19 +227,20 @@ export const JusRadarReveal = () => {
               <BlipController 
                 key={blip.id} 
                 blip={blip} 
-                radarAngle={radarAngle} 
+                radarAngleMV={radarAngleMV} 
                 onScanComplete={(id) => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
                     
                     // Generate new angle far enough from the current one
-                    const newAngle = (radarAngle + 90 + Math.random() * 200) % 360;
+                    const currentAngle = radarAngleMV.get();
+                    const newAngle = (currentAngle + 120 + Math.random() * 180) % 360;
                     
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
+                      distance: 130 + Math.random() * 60, // Safe range (130-190px)
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };
@@ -324,22 +325,23 @@ export const JusRadarReveal = () => {
 // Controller handles the detection logic and state
 const BlipController = ({ 
   blip, 
-  radarAngle, 
+  radarAngleMV, 
   onScanComplete 
 }: { 
   blip: BlipData; 
-  radarAngle: number; 
+  radarAngleMV: MotionValue<number>; 
   onScanComplete: (id: string) => void;
 }) => {
   const [isDetected, setIsDetected] = useState(false);
   const [hasBeenDetected, setHasBeenDetected] = useState(false);
 
-  useEffect(() => {
+  useAnimationFrame(() => {
     if (hasBeenDetected) return;
 
-    const diff = (radarAngle - blip.angle + 360) % 360;
+    const currentAngle = radarAngleMV.get();
+    const diff = (currentAngle - blip.angle + 360) % 360;
+    
     // Detect when the radar beam passes within a very tight range
-    // Since we now drive rotation from state, 2 degrees is plenty and very precise
     if (diff >= 0 && diff < 2.5) {
       setIsDetected(true);
       setHasBeenDetected(true);
@@ -348,10 +350,8 @@ const BlipController = ({
         setIsDetected(false);
         setTimeout(() => onScanComplete(blip.id), 2000);
       }, 5000);
-      
-      return () => clearTimeout(timer);
     }
-  }, [radarAngle, blip.angle, hasBeenDetected, blip.id, onScanComplete]);
+  });
 
   return (
     <AnimatePresence>

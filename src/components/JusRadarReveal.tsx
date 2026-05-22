@@ -20,6 +20,20 @@ export const JusRadarReveal = () => {
   const [isScrambling, setIsScrambling] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [showSweep, setShowSweep] = useState(false);
+  const [blips, setBlips] = useState<{ angle: number; distance: number; processName: string }[]>([]);
+
+  useEffect(() => {
+    if (showSweep) {
+      const newBlips = [...Array(6)].map((_, i) => ({
+        angle: (i * 60) + (Math.random() * 40),
+        distance: 180 + (Math.random() * 250),
+        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length]
+      }));
+      setBlips(newBlips);
+    } else {
+      setBlips([]);
+    }
+  }, [showSweep]);
 
   useEffect(() => {
     let isActive = true;

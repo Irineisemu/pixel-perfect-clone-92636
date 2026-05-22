@@ -240,7 +240,7 @@ export const JusRadarReveal = () => {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 140 + Math.random() * 90, // Keep within 140-230px
+                      distance: 130 + Math.random() * 60, // Safe range (130-190px)
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };

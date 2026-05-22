@@ -325,22 +325,23 @@ export const JusRadarReveal = () => {
 // Controller handles the detection logic and state
 const BlipController = ({ 
   blip, 
-  radarAngle, 
+  radarAngleMV, 
   onScanComplete 
 }: { 
   blip: BlipData; 
-  radarAngle: number; 
+  radarAngleMV: MotionValue<number>; 
   onScanComplete: (id: string) => void;
 }) => {
   const [isDetected, setIsDetected] = useState(false);
   const [hasBeenDetected, setHasBeenDetected] = useState(false);
 
-  useEffect(() => {
+  useAnimationFrame(() => {
     if (hasBeenDetected) return;
 
-    const diff = (radarAngle - blip.angle + 360) % 360;
+    const currentAngle = radarAngleMV.get();
+    const diff = (currentAngle - blip.angle + 360) % 360;
+    
     // Detect when the radar beam passes within a very tight range
-    // Since we now drive rotation from state, 2 degrees is plenty and very precise
     if (diff >= 0 && diff < 2.5) {
       setIsDetected(true);
       setHasBeenDetected(true);
@@ -349,10 +350,8 @@ const BlipController = ({
         setIsDetected(false);
         setTimeout(() => onScanComplete(blip.id), 2000);
       }, 5000);
-      
-      return () => clearTimeout(timer);
     }
-  }, [radarAngle, blip.angle, hasBeenDetected, blip.id, onScanComplete]);
+  });
 
   return (
     <AnimatePresence>

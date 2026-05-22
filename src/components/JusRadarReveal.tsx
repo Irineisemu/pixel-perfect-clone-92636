@@ -407,6 +407,14 @@ const BlipController = ({
 // Visual component is memoized and doesn't receive radarAngle, 
 // ensuring animations are perfectly smooth and never re-rendered by the sweep
 const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
+  const angleRad = (blip.angle - 90) * (Math.PI / 180);
+  const x = Math.cos(angleRad) * blip.distance;
+  const y = Math.sin(angleRad) * blip.distance;
+  
+  // Rule: Posicionar o card para evitar cortes nas bordas
+  // Se está na direita, card vai para a esquerda. Se na esquerda, card vai para a direita.
+  const isOnRightSide = x > 0;
+  
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
@@ -419,16 +427,16 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
         scale: 0.9,
         transition: { duration: 0.8, ease: "easeIn" } 
       }}
-      className="absolute flex flex-col items-center gap-3"
+      className="absolute flex flex-col items-center"
       style={{
-        left: `calc(50% + ${Math.cos((blip.angle - 90) * (Math.PI / 180)) * blip.distance}px)`,
-        top: `calc(50% + ${Math.sin((blip.angle - 90) * (Math.PI / 180)) * blip.distance}px)`,
-        transform: 'translate(-50%, -50%)'
+        left: `calc(50% + ${x}px)`,
+        top: `calc(50% + ${y}px)`,
+        transform: 'translate(-50%, -50%)',
+        zIndex: 50
       }}
     >
       <div className="relative w-3 h-3">
         <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] z-30" />
-        {/* CSS Ping Animation for rock-solid stability */}
         <div 
           className="absolute inset-[-6px] border-2 border-blue-400/40 rounded-full animate-ping"
           style={{ animationDuration: '2s' }}
@@ -436,18 +444,22 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
       </div>
       
       <motion.div
-        initial={{ opacity: 0, y: 5 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 5, x: isOnRightSide ? -20 : 20 }}
+        animate={{ opacity: 1, y: 0, x: isOnRightSide ? -40 : 40 }}
         transition={{ delay: 0.3, duration: 0.6 }}
-        className="whitespace-nowrap pointer-events-none"
+        className="absolute whitespace-nowrap pointer-events-none top-[-20px]"
+        style={{
+          left: isOnRightSide ? 'auto' : '10px',
+          right: isOnRightSide ? '10px' : 'auto',
+          transform: `translateX(${isOnRightSide ? '0%' : '0%'})`
+        }}
       >
-        <div className="flex flex-col items-start bg-blue-950/70 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
-          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
+        <div className="flex flex-col items-start bg-blue-950/90 backdrop-blur-xl border border-blue-400/30 rounded-lg px-3 py-2 shadow-2xl min-w-[120px]">
+          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">Detecção</span>
           <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
             {blip.processName}
           </span>
         </div>
-        <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
       </motion.div>
     </motion.div>
   );

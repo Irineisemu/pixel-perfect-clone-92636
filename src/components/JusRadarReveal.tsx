@@ -211,7 +211,7 @@ export const JusRadarReveal = () => {
               }}
             >
               {/* Leading edge line */}
-              <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left" />
+              <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left -rotate-90" />
             </motion.div>
 
             {/* Realistic Radar Blips */}

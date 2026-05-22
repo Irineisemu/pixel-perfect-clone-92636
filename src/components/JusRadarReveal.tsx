@@ -232,13 +232,14 @@ export const JusRadarReveal = () => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
                     
-                    const newAngle = (radarAngle - 40 - Math.random() * 200 + 360) % 360;
+                    // Generate new angle far enough from the current one
+                    const newAngle = (radarAngle + 90 + Math.random() * 200) % 360;
                     
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 250 + Math.random() * 250,
+                      distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };

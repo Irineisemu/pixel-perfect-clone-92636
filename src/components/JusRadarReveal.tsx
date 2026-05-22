@@ -421,7 +421,6 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
           style={{ transform: `rotate(${isRightSide ? '-15deg' : '15deg'})` }}
         />
       </motion.div>
-      </motion.div>
     </motion.div>
   );
 });

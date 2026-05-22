@@ -98,9 +98,13 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
     const updateDimensions = () => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
       dimensionsRef.current = { width: rect.width, height: rect.height };
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      ctx.scale(dpr, dpr);
     };
 
     const resizeObserver = new ResizeObserver(updateDimensions);

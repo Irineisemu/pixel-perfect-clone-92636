@@ -42,37 +42,73 @@ export const JusRadarReveal = () => {
   const [showSweep, setShowSweep] = useState(false);
   const [blips, setBlips] = useState<BlipData[]>([]);
   const radarAngleMV = useMotionValue(0);
-  const startTimeRef = useRef<number | null>(null);
+  const isExitingRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   
   // Use useAnimationFrame to update radar angle for perfect sync
   useAnimationFrame((time) => {
-    if (showSweep) {
-      if (startTimeRef.current === null) {
-        startTimeRef.current = time;
-      }
-      // 360 degrees in 5 seconds (5000ms)
-      const elapsed = time - startTimeRef.current;
-      const angle = (elapsed / 5000 * 360) % 360;
-      radarAngleMV.set(angle);
-    } else {
-      startTimeRef.current = null;
-    }
+    // Rotation continues even during fade-out
+    // 360 degrees in 5 seconds (5000ms)
+    const angle = (time / 5000 * 360) % 360;
+    radarAngleMV.set(angle);
   });
+
+  const generateBlips = () => {
+    const newBlips: BlipData[] = [];
+    const maxRadius = 190;
+    const deadZone = maxRadius * 0.3; // Rule: 30% dead zone
+    
+    for (let i = 0; i < 4; i++) {
+      let attempts = 0;
+      let valid = false;
+      while (attempts < 20 && !valid) {
+        attempts++;
+        const angle = (i * 90) + 10 + Math.random() * 70;
+        const distance = deadZone + Math.random() * (maxRadius - deadZone);
+        
+        // Check boundaries for the card (estimated width 160, height 60)
+        // Center is (0,0) in relative terms for this check
+        const rad = (angle - 90) * (Math.PI / 180);
+        const x = Math.cos(rad) * distance;
+        const y = Math.sin(rad) * distance;
+        
+        // Container is max-w-lg (512px), but let's be safer with 480px total width
+        // and ~400px height. Center is (0,0).
+        const cardW = 160;
+        const cardH = 60;
+        const margin = 16;
+        const boundsX = 240 - margin;
+        const boundsY = 200 - margin;
+
+        // The card can be to the left or right of the point.
+        // We'll decide placement in the visual component, but here we check if it fits at all.
+        const fitsRight = (x + cardW <= boundsX) && (x >= -boundsX) && (Math.abs(y) + cardH/2 <= boundsY);
+        const fitsLeft = (x - cardW >= -boundsX) && (x <= boundsX) && (Math.abs(y) + cardH/2 <= boundsY);
+
+        if (fitsRight || fitsLeft) {
+          newBlips.push({
+            id: Math.random().toString(36).substr(2, 9),
+            angle,
+            distance,
+            processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
+            lastScannedAt: 0
+          });
+          valid = true;
+        }
+      }
+    }
+    return newBlips;
+  };
 
   useEffect(() => {
     if (showSweep) {
-      // Start with 4 blips spread across the radar for more activity
-      const initialBlips = [...Array(4)].map((_, i) => ({
-        id: Math.random().toString(36).substr(2, 9),
-        // Spread blips roughly in 4 quadrants (90 deg apart) with better variation
-        angle: (i * 90) + 10 + Math.random() * 70,
-        distance: 130 + Math.random() * 60, // Safe range (130-190px) to stay inside boundaries
-        processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
-        lastScannedAt: 0
-      }));
-      setBlips(initialBlips);
+      setBlips(generateBlips());
     } else {
-      setBlips([]);
+      // Don't clear immediately to allow fade-out
+      const timer = setTimeout(() => {
+        if (!showSweep) setBlips([]);
+      }, 1000);
+      return () => clearTimeout(timer);
     }
   }, [showSweep]);
 

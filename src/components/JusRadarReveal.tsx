@@ -309,7 +309,7 @@ export const JusRadarReveal = () => {
   );
 };
 
-const RadarBlip = ({ 
+const RadarBlip = memo(({ 
   blip, 
   radarAngle, 
   onScanComplete 
@@ -321,28 +321,29 @@ const RadarBlip = ({
   const [isDetected, setIsDetected] = useState(false);
   const [hasBeenDetected, setHasBeenDetected] = useState(false);
 
+  // Separate detection logic to avoid constant re-triggering of animations
   useEffect(() => {
+    if (hasBeenDetected) return;
+
     const diff = (radarAngle - blip.angle + 360) % 360;
-    
-    // Trigger when the leading edge (radarAngle) passes the blip
-    if (diff > 0 && diff < 20 && !isDetected && !hasBeenDetected) {
+    if (diff > 0 && diff < 15) {
       setIsDetected(true);
       setHasBeenDetected(true);
       
-      // Stay visible for 5 seconds (cleaner, more time to read)
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setIsDetected(false);
-        // Smoother exit time
         setTimeout(() => onScanComplete(blip.id), 2000);
       }, 5000);
+      
+      return () => clearTimeout(timer);
     }
-  }, [radarAngle, blip.angle, isDetected, hasBeenDetected, blip.id, onScanComplete]);
+  }, [radarAngle, blip.angle, hasBeenDetected, blip.id, onScanComplete]);
 
   return (
     <AnimatePresence>
       {isDetected && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.5, filter: "blur(12px)" }}
+          initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
           animate={{ 
             opacity: 1, 
             scale: 1, 
@@ -350,9 +351,9 @@ const RadarBlip = ({
           }}
           exit={{ 
             opacity: 0, 
-            scale: 0.7, 
-            filter: "blur(15px)",
-            transition: { duration: 1.5, ease: "easeIn" } 
+            scale: 0.5, 
+            filter: "blur(12px)",
+            transition: { duration: 1.5 } 
           }}
           className="absolute flex flex-col items-center gap-3"
           style={{
@@ -361,42 +362,34 @@ const RadarBlip = ({
             transform: 'translate(-50%, -50%)'
           }}
         >
-          {/* Pulsing Dot */}
+          {/* Pulsing Dot - Simplified for performance */}
           <div className="relative w-3 h-3">
-            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_20px_rgba(59,130,246,0.8)] z-30" />
-            <motion.div 
-              animate={{ 
-                scale: [1, 2.8], 
-                opacity: [0.7, 0],
-                borderWidth: ["2px", "1px"]
-              }}
-              transition={{ 
-                duration: 2, 
-                repeat: Infinity,
-                ease: "easeOut" 
-              }}
-              className="absolute inset-[-4px] border border-blue-400/50 rounded-full" 
+            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] z-30" />
+            
+            {/* Using CSS animation for the pulse to avoid JS/Framer-Motion reconciliation overhead on every frame */}
+            <div 
+              className="absolute inset-[-4px] border-2 border-blue-400/40 rounded-full animate-ping"
+              style={{ animationDuration: '2s' }}
             />
           </div>
           
-          {/* Label with smooth entry */}
+          {/* Label */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
             className="whitespace-nowrap pointer-events-none"
           >
-            <div className="flex flex-col items-start bg-blue-950/40 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
+            <div className="flex flex-col items-start bg-blue-950/60 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
               <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
               <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
                 {blip.processName}
               </span>
             </div>
-            {/* Elegant connector */}
             <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
   );
-};
+});

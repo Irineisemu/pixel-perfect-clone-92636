@@ -210,7 +210,7 @@ export const JusRadarReveal = () => {
 
             {/* Realistic Radar Blips */}
             {blips.map((blip) => (
-              <RadarBlip 
+              <BlipController 
                 key={blip.id} 
                 blip={blip} 
                 radarAngle={radarAngle} 
@@ -218,9 +218,6 @@ export const JusRadarReveal = () => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
                     
-                    // Place the new blip at an angle that is BEHIND the current sweep
-                    // so it won't be revealed until the next rotation.
-                    // If radar is at 100, we place it at 90 (or 100 - 30 - random(200))
                     const newAngle = (radarAngle - 40 - Math.random() * 200 + 360) % 360;
                     
                     return {

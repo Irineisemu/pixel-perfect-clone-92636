@@ -33,6 +33,8 @@ interface BlipData {
   distance: number;
   processName: string;
   lastScannedAt: number;
+  quadrant: number;
+}
 }
 
 export const JusRadarReveal = () => {

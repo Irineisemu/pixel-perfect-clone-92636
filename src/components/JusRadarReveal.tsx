@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { motion, AnimatePresence, useAnimationFrame } from "framer-motion";
 
 const JUSRADAR = "JUSRADAR";
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
@@ -15,21 +15,42 @@ const LEGAL_PROCESSES = [
   "Cobrança Judiciária"
 ];
 
+interface BlipData {
+  id: string;
+  angle: number;
+  distance: number;
+  processName: string;
+  lastScannedAt: number;
+}
+
 export const JusRadarReveal = () => {
   const [displayText, setDisplayText] = useState("");
   const [isScrambling, setIsScrambling] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [showSweep, setShowSweep] = useState(false);
-  const [blips, setBlips] = useState<{ angle: number; distance: number; processName: string }[]>([]);
+  const [blips, setBlips] = useState<BlipData[]>([]);
+  const [radarAngle, setRadarAngle] = useState(0);
+  
+  // Use useAnimationFrame to update radar angle
+  useAnimationFrame((time) => {
+    if (showSweep) {
+      // 360 degrees in 5 seconds (5000ms)
+      const angle = (time / 5000 * 360) % 360;
+      setRadarAngle(angle);
+    }
+  });
 
   useEffect(() => {
     if (showSweep) {
-      const newBlips = [...Array(3)].map((_, i) => ({
-        angle: (i * 120) + (Math.random() * 60),
-        distance: 280 + (Math.random() * 200),
-        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length]
+      // Start with 4 blips at different angles
+      const initialBlips = [...Array(4)].map((_, i) => ({
+        id: Math.random().toString(36).substr(2, 9),
+        angle: (i * 90) + Math.random() * 60,
+        distance: 220 + Math.random() * 200,
+        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length],
+        lastScannedAt: 0
       }));
-      setBlips(newBlips);
+      setBlips(initialBlips);
     } else {
       setBlips([]);
     }
@@ -169,7 +190,7 @@ export const JusRadarReveal = () => {
               />
             ))}
             
-            {/* The rotating radar beam - Stronger leading edge */}
+            {/* The rotating radar beam - Driven by CSS animation for maximum smoothness */}
             <motion.div
               initial={{ rotate: 0 }}
               animate={{ rotate: 360 }}
@@ -187,63 +208,25 @@ export const JusRadarReveal = () => {
               <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left" />
             </motion.div>
 
-            {/* Random "Blips" (Targets) that appear when scanned */}
-            {blips.map((blip, i) => {
-              const { angle, distance, processName } = blip;
-              
-              return (
-                <motion.div
-                  key={`blip-${i}`}
-                  initial={{ opacity: 0, scale: 0, filter: "blur(8px)" }}
-                  animate={{ 
-                    opacity: [0, 1, 1, 0],
-                    scale: [0.7, 1.1, 1.1, 0.7],
-                    filter: ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]
-                  }}
-                  transition={{
-                    duration: 6,
-                    times: [0, 0.15, 0.85, 1],
-                    repeat: Infinity,
-                    delay: i * 1.5,
-                    repeatDelay: 1 + Math.random() * 2
-                  }}
-                  className="absolute flex flex-col items-center gap-2"
-                  style={{
-                    // Use a trick to position on circle while keeping content upright
-                    left: `calc(50% + ${Math.cos(angle * (Math.PI / 180)) * distance}px)`,
-                    top: `calc(50% + ${Math.sin(angle * (Math.PI / 180)) * distance}px)`,
-                    transform: 'translate(-50%, -50%)'
-                  }}
-                >
-                  {/* The actual dot/ping */}
-                  <div className="relative w-2.5 h-2.5">
-                    <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_10px_rgba(59,130,246,1)] z-30" />
-                    <motion.div 
-                      animate={{ scale: [1, 2.5], opacity: [0.6, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                      className="absolute inset-0 bg-blue-400/50 rounded-full" 
-                    />
-                  </div>
-                  
-                  {/* The label */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5, duration: 0.8 }}
-                    className="whitespace-nowrap pointer-events-none"
-                  >
-                    <div className="flex flex-col items-start bg-blue-500/10 backdrop-blur-md border border-blue-400/20 rounded px-2 py-1 shadow-lg">
-                      <span className="text-[8px] uppercase tracking-widest text-blue-400/60 font-mono leading-none mb-1">Processo Detectado</span>
-                      <span className="text-[10px] font-bold text-blue-100 font-mono tracking-wide uppercase">
-                        {processName}
-                      </span>
-                    </div>
-                    {/* Visual connector indicator */}
-                    <div className="w-[1px] h-3 bg-gradient-to-t from-blue-400/40 to-transparent mx-auto mt-[-4px]" />
-                  </motion.div>
-                </motion.div>
-              );
-            })}
+            {/* Realistic Radar Blips */}
+            {blips.map((blip) => (
+              <RadarBlip 
+                key={blip.id} 
+                blip={blip} 
+                radarAngle={radarAngle} 
+                onScanComplete={(id) => {
+                  // After blip is scanned and faded, replace it with a new one at a different position
+                  setBlips(prev => prev.map(b => b.id === id ? {
+                    ...b,
+                    id: Math.random().toString(36).substr(2, 9),
+                    angle: (b.angle + 120 + Math.random() * 120) % 360,
+                    distance: 220 + Math.random() * 200,
+                    processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
+                    lastScannedAt: 0
+                  } : b));
+                }}
+              />
+            ))}
 
             {/* Central static glow to ground the logo */}
             <motion.div 
@@ -315,5 +298,92 @@ export const JusRadarReveal = () => {
         </AnimatePresence>
       </div>
     </div>
+  );
+};
+
+const RadarBlip = ({ 
+  blip, 
+  radarAngle, 
+  onScanComplete 
+}: { 
+  blip: BlipData; 
+  radarAngle: number; 
+  onScanComplete: (id: string) => void;
+}) => {
+  const [isDetected, setIsDetected] = useState(false);
+  const [hasBeenDetected, setHasBeenDetected] = useState(false);
+
+  useEffect(() => {
+    // Check if radar sweep is passing over this blip's angle
+    // conic-gradient is clockwise.
+    // The sweep leading edge is at radarAngle.
+    // We check if the radarAngle just passed the blip angle.
+    const diff = (radarAngle - blip.angle + 360) % 360;
+    
+    // If the sweep leading edge (radarAngle) is within 15 degrees after the blip angle
+    if (diff > 0 && diff < 15 && !isDetected && !hasBeenDetected) {
+      setIsDetected(true);
+      setHasBeenDetected(true);
+      
+      // Keep it visible for 4 seconds then trigger removal/repositioning
+      setTimeout(() => {
+        setIsDetected(false);
+        // Give it some time to fade out before informing parent
+        setTimeout(() => onScanComplete(blip.id), 1100);
+      }, 4000);
+    }
+  }, [radarAngle, blip.angle, isDetected, hasBeenDetected, blip.id, onScanComplete]);
+
+  return (
+    <AnimatePresence>
+      {isDetected && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0, filter: "blur(10px)" }}
+          animate={{ 
+            opacity: 1, 
+            scale: 1, 
+            filter: "blur(0px)" 
+          }}
+          exit={{ 
+            opacity: 0, 
+            scale: 0.8, 
+            filter: "blur(10px)",
+            transition: { duration: 1 } 
+          }}
+          className="absolute flex flex-col items-center gap-2"
+          style={{
+            left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+            top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+            transform: 'translate(-50%, -50%)'
+          }}
+        >
+          {/* The actual dot/ping */}
+          <div className="relative w-2.5 h-2.5">
+            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,1)] z-30" />
+            <motion.div 
+              animate={{ scale: [1, 3], opacity: [0.8, 0] }}
+              transition={{ duration: 1, repeat: Infinity }}
+              className="absolute inset-0 bg-blue-400/60 rounded-full" 
+            />
+          </div>
+          
+          {/* The label */}
+          <motion.div
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="whitespace-nowrap pointer-events-none"
+          >
+            <div className="flex flex-col items-start bg-blue-500/10 backdrop-blur-md border border-blue-400/20 rounded px-2 py-1 shadow-lg">
+              <span className="text-[8px] uppercase tracking-widest text-blue-400/60 font-mono leading-none mb-1">Processo Detectado</span>
+              <span className="text-[10px] font-bold text-blue-100 font-mono tracking-wide uppercase">
+                {blip.processName}
+              </span>
+            </div>
+            <div className="w-[1px] h-3 bg-gradient-to-t from-blue-400/40 to-transparent mx-auto mt-[-4px]" />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

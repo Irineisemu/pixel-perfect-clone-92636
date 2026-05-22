@@ -47,16 +47,13 @@ export const JusRadarReveal = () => {
   
   // Use useAnimationFrame to update radar angle for perfect sync
   useAnimationFrame((time) => {
-    if (showSweep) {
-      if (startTimeRef.current === null) {
-        startTimeRef.current = time;
-      }
-      // 360 degrees in 5 seconds (5000ms)
+    if (startTimeRef.current !== null) {
       const elapsed = time - startTimeRef.current;
+      // 360 degrees in 5 seconds (5000ms)
       const angle = (elapsed / 5000 * 360) % 360;
       radarAngleMV.set(angle);
-    } else {
-      startTimeRef.current = null;
+    } else if (showSweep) {
+      startTimeRef.current = time;
     }
   });
 
@@ -75,9 +72,8 @@ export const JusRadarReveal = () => {
         lastScannedAt: 0
       }));
       setBlips(initialBlips);
-    } else {
-      setBlips([]);
     }
+    // We don't clear blips here so they can fade out smoothly via AnimatePresence
   }, [showSweep]);
 
   useEffect(() => {
@@ -90,6 +86,7 @@ export const JusRadarReveal = () => {
         setIsScrambling(false);
         setShowSweep(false);
         setDisplayText("");
+        startTimeRef.current = null;
         
         // Wait for potential exit animations to clear
         await new Promise((resolve) => setTimeout(resolve, 800));
@@ -174,8 +171,8 @@ export const JusRadarReveal = () => {
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 1, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 1.1, filter: "blur(10px)" }}
+            transition={{ duration: 2.5, ease: "easeInOut" }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
           >
             {/* Radar Grid Circles */}

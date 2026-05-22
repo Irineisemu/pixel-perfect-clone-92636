@@ -183,16 +183,18 @@ export const JusRadarReveal = () => {
               return (
                 <motion.div
                   key={`blip-${i}`}
-                  initial={{ opacity: 0, scale: 0 }}
+                  initial={{ opacity: 0, scale: 0, filter: "blur(8px)" }}
                   animate={{ 
                     opacity: [0, 1, 1, 0],
-                    scale: [0.5, 1, 1, 0.5]
+                    scale: [0.7, 1.1, 1.1, 0.7],
+                    filter: ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]
                   }}
                   transition={{
-                    duration: 4,
+                    duration: 6,
+                    times: [0, 0.15, 0.85, 1],
                     repeat: Infinity,
-                    delay: i * 1.2 + Math.random(),
-                    repeatDelay: Math.random() * 5
+                    delay: i * 1.5,
+                    repeatDelay: 1 + Math.random() * 2
                   }}
                   className="absolute flex flex-col items-center gap-2"
                   style={{

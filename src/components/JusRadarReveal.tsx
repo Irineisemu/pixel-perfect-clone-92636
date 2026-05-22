@@ -409,9 +409,11 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
         transition={{ delay: 0.2, duration: 0.5 }}
         className="absolute top-4 whitespace-nowrap"
       >
-        <div className="flex flex-col items-start bg-blue-950/80 backdrop-blur-xl border border-blue-400/30 rounded-lg px-3 py-2 shadow-2xl">
-          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">Detecção</span>
-          <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
+        <div className="flex flex-col items-start bg-slate-950/90 backdrop-blur-xl border border-blue-500/40 rounded-xl px-4 py-3 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+          <span className="text-[9px] uppercase tracking-[0.15em] text-blue-400 font-sans font-bold mb-1 opacity-80">
+            Processo Detectado
+          </span>
+          <span className="text-[13px] font-bold text-white font-sans tracking-wide">
             {blip.processName}
           </span>
         </div>

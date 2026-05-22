@@ -210,10 +210,10 @@ export const JusRadarReveal = () => {
               />
             ))}
             
-            {/* The rotating radar beam - Driven by state for perfect sync */}
+            {/* The rotating radar beam - Driven by MotionValue for zero-lag performance */}
             <motion.div
               style={{ 
-                rotate: radarAngle,
+                rotate: radarAngleMV,
                 background: "conic-gradient(from 0deg, rgba(59,130,246,0.2) 0deg, rgba(59,130,246,0.1) 20deg, transparent 90deg)"
               }}
               className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"

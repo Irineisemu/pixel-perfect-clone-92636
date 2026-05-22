@@ -404,10 +404,10 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
       
       {/* The Card - Offset based on position to avoid cutting */}
       <motion.div
-        initial={{ opacity: 0, y: 10, x: isRightSide ? -20 : 20 }}
-        animate={{ opacity: 1, y: 0, x: isRightSide ? -40 : 40 }}
+        initial={{ opacity: 0, y: 5, x: isRightSide ? -10 : 10 }}
+        animate={{ opacity: 1, y: 0, x: isRightSide ? -22 : 22 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        className="absolute bottom-6 whitespace-nowrap"
+        className="absolute bottom-3 whitespace-nowrap"
       >
         <div className="flex flex-col items-start bg-blue-950/80 backdrop-blur-xl border border-blue-400/30 rounded-lg px-3 py-2 shadow-2xl">
           <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">Detecção</span>
@@ -417,8 +417,8 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
         </div>
         {/* Connector line */}
         <div 
-          className={`w-[1px] h-4 bg-gradient-to-b from-blue-400/30 to-transparent mt-[-2px] ${isRightSide ? 'ml-auto mr-10' : 'mr-auto ml-10'}`} 
-          style={{ transform: `rotate(${isRightSide ? '-20deg' : '20deg'})` }}
+          className={`w-[1px] h-2 bg-gradient-to-b from-blue-400/40 to-transparent mt-[-1px] ${isRightSide ? 'ml-auto mr-6' : 'mr-auto ml-6'}`} 
+          style={{ transform: `rotate(${isRightSide ? '-15deg' : '15deg'})` }}
         />
       </motion.div>
     </motion.div>

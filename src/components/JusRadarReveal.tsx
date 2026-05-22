@@ -210,19 +210,13 @@ export const JusRadarReveal = () => {
               />
             ))}
             
-            {/* The rotating radar beam - Driven by CSS animation for maximum smoothness */}
+            {/* The rotating radar beam - Driven by state for perfect sync */}
             <motion.div
-              initial={{ rotate: 0 }}
-              animate={{ rotate: 360 }}
-              transition={{ 
-                duration: 5, 
-                ease: "linear",
-                repeat: Infinity
-              }}
-              className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"
-              style={{
+              style={{ 
+                rotate: radarAngle,
                 background: "conic-gradient(from 0deg, rgba(59,130,246,0.2) 0deg, rgba(59,130,246,0.1) 20deg, transparent 90deg)"
               }}
+              className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"
             >
               {/* Leading edge line */}
               <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left -rotate-90" />

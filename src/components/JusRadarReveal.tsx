@@ -341,8 +341,9 @@ const BlipController = ({
     const currentAngle = radarAngleMV.get();
     const diff = (currentAngle - blip.angle + 360) % 360;
     
-    // Detect when the radar beam passes within a very tight range
-    if (diff >= 0 && diff < 2.5) {
+    // Detect when the radar beam has just passed the blip angle
+    // currentAngle is the leading edge. diff > 0 means leading edge has passed the blip.
+    if (diff >= 2 && diff < 15) {
       setIsDetected(true);
       setHasBeenDetected(true);
       

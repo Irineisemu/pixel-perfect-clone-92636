@@ -90,7 +90,7 @@ export const JusRadarReveal = () => {
         setShowSweep(true);
         
         // Let the sweep run for a significant time
-        await new Promise((resolve) => setTimeout(resolve, 8000)); 
+        await new Promise((resolve) => setTimeout(resolve, 12000)); 
         
         if (!isActive) return;
         setShowSweep(false);

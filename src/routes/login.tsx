@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { JusRadarReveal } from "@/components/JusRadarReveal";
+import { RadarBackground } from "@/components/RadarBackground";
 import { DottedSurface } from "@/components/ui/dotted-surface";
+import { useRef } from "react";
 
 
 
@@ -23,6 +25,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const leftPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/" });
@@ -56,7 +59,8 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen w-full overflow-hidden bg-background">
       {/* Left Panel - Modern Background */}
-      <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
+      <div ref={leftPanelRef} className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
+        <RadarBackground containerRef={leftPanelRef} />
         <DottedSurface className="opacity-100" />
         
         {/* Glow effect behind the animation */}

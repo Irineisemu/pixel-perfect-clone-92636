@@ -108,64 +108,89 @@ export const JusRadarReveal = () => {
             transition={{ duration: 2, ease: "easeInOut" }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
           >
-            {/* Multiple expanding pulses - More of them for a continuous feel */}
+            {/* Radar Grid Circles */}
+            {[1, 2, 3].map((i) => (
+              <div
+                key={`grid-${i}`}
+                className="absolute border border-blue-400/5 rounded-full"
+                style={{
+                  width: `${i * 400}px`,
+                  height: `${i * 400}px`,
+                }}
+              />
+            ))}
+
+            {/* Crosshair lines */}
+            <div className="absolute w-[1200px] h-[1px] bg-blue-400/5" />
+            <div className="absolute w-[1px] h-[1200px] bg-blue-400/5" />
+
+            {/* Multiple expanding pulses */}
             {[0, 1, 2].map((i) => (
               <motion.div
-                key={i}
-                initial={{ scale: 0.8, opacity: 0 }}
+                key={`pulse-${i}`}
+                initial={{ scale: 0.1, opacity: 0 }}
                 animate={{ 
-                  scale: [1, 12], 
-                  opacity: [0, 0.1, 0.1, 0] 
+                  scale: [0.1, 8], 
+                  opacity: [0, 0.15, 0] 
                 }}
                 transition={{ 
-                  duration: 8, 
+                  duration: 6, 
                   ease: "easeOut",
-                  delay: i * 2.5,
+                  delay: i * 2,
                   repeat: Infinity,
                   repeatType: "loop"
                 }}
-                className="absolute w-40 h-40 border-[1px] border-blue-400/10 rounded-full"
+                className="absolute w-40 h-40 border-[2px] border-blue-400/10 rounded-full"
               />
             ))}
             
-            {/* The rotating radar beam - More presence and smoother rotation */}
+            {/* The rotating radar beam - Stronger leading edge */}
             <motion.div
-              initial={{ opacity: 0, rotate: 0 }}
-              animate={{ 
-                opacity: [0, 0.15, 0.15, 0],
-                rotate: 360 
-              }}
+              initial={{ rotate: 0 }}
+              animate={{ rotate: 360 }}
               transition={{ 
-                duration: 4, 
+                duration: 5, 
                 ease: "linear",
                 repeat: Infinity
               }}
+              className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"
               style={{
-                background: "conic-gradient(from 0deg, transparent 0deg, rgba(59,130,246,0.1) 60deg, transparent 120deg)"
+                background: "conic-gradient(from 0deg, rgba(59,130,246,0.2) 0deg, rgba(59,130,246,0.1) 20deg, transparent 90deg)"
               }}
-              className="absolute w-[1500px] h-[1500px] rounded-full"
-            />
+            >
+              {/* Leading edge line */}
+              <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left" />
+            </motion.div>
 
-            {/* Scanning line - Slower and more "atmospheric" */}
-            <motion.div
-              initial={{ y: -500, opacity: 0 }}
-              animate={{ 
-                y: [-800, 800],
-                opacity: [0, 0.1, 0]
-              }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-              className="absolute w-[3000px] h-[150px] bg-gradient-to-b from-transparent via-blue-400/5 to-transparent blur-[60px]"
-            />
+            {/* Random "Blips" (Targets) that appear when scanned */}
+            {[...Array(6)].map((_, i) => (
+              <motion.div
+                key={`blip-${i}`}
+                initial={{ opacity: 0 }}
+                animate={{ 
+                  opacity: [0, 0.4, 0],
+                  scale: [0.8, 1.2, 0.8]
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  delay: Math.random() * 5,
+                  repeatDelay: Math.random() * 3
+                }}
+                className="absolute w-2 h-2 bg-blue-400/30 rounded-full blur-[1px]"
+                style={{
+                  transform: `rotate(${Math.random() * 360}deg) translateX(${150 + Math.random() * 300}px)`
+                }}
+              >
+                <div className="absolute inset-0 animate-ping bg-blue-400/20 rounded-full" />
+              </motion.div>
+            ))}
 
             {/* Central static glow to ground the logo */}
             <motion.div 
-              animate={{ opacity: [0.1, 0.3, 0.1] }}
+              animate={{ opacity: [0.1, 0.4, 0.1] }}
               transition={{ duration: 4, repeat: Infinity }}
-              className="absolute size-[300px] rounded-full bg-blue-500/[0.03] blur-[80px]"
+              className="absolute size-[400px] rounded-full bg-blue-500/[0.05] blur-[100px]"
             />
           </motion.div>
         )}

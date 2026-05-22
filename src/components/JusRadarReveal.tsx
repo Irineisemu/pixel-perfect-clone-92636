@@ -417,7 +417,7 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
         className="absolute bottom-5 whitespace-nowrap"
       >
         <div className="flex flex-col items-start bg-blue-950/80 backdrop-blur-xl border border-blue-400/30 rounded-lg px-3 py-2 shadow-2xl">
-          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">processo encontrado</span>
+          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">Detecção</span>
           <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
             {blip.processName}
           </span>

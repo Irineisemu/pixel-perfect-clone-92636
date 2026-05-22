@@ -66,10 +66,10 @@ export const JusRadarReveal = () => {
       const initialBlips = [...Array(4)].map((_, i) => ({
         id: Math.random().toString(36).substr(2, 9),
         quadrant: i,
-        // Each blip lives in its own 90° quadrant, with margin from axes
-        angle: i * 90 + 20 + Math.random() * 50,
-        // Pushed further out, within the blue panel boundary
-        distance: 190 + Math.random() * 50,
+        // Enforce wider spacing: use 90 degrees per quadrant, but restrict to middle 60 degrees to avoid axes
+        // And increase distance spread
+        angle: i * 90 + 15 + Math.random() * 60,
+        distance: 120 + Math.random() * 120,
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));
@@ -234,14 +234,14 @@ export const JusRadarReveal = () => {
                 onScanComplete={(id) => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
-                    // Re-spawn within the SAME quadrant (keeps coverage uniform across all 4)
-                    const newAngle = b.quadrant * 90 + 20 + Math.random() * 50;
+                    // Re-spawn within the SAME quadrant with wider variation
+                    const newAngle = b.quadrant * 90 + 15 + Math.random() * 60;
 
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 190 + Math.random() * 50,
+                      distance: 120 + Math.random() * 120,
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };

@@ -68,7 +68,7 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
       const tooClose = pingsRef.current.some(p => {
         const dx = p.x - x;
         const dy = p.y - y;
-        return Math.sqrt(dx * dx + dy * dy) < 80;
+        return Math.sqrt(dx * dx + dy * dy) < 120; // Increased distance to prevent overlapping/clumping
       });
 
       if (tooClose) continue;

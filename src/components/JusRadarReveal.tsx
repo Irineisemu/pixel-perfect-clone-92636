@@ -171,9 +171,9 @@ export const JusRadarReveal = () => {
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.1, filter: "blur(10px)" }}
-            transition={{ duration: 2.5, ease: "easeInOut" }}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ duration: 1.5, ease: "easeOut" }}
+            className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible will-change-[opacity,transform]"
           >
             {/* Radar Grid Circles */}
             {[1, 2, 3].map((i) => (

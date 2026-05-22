@@ -67,6 +67,8 @@ export const JusRadarReveal = () => {
         id: Math.random().toString(36).substr(2, 9),
         quadrant: i,
         // Enforce wider spacing: use 90 degrees per quadrant, but restrict to middle 60 degrees to avoid axes
+        // Each blip lives in its own 90° quadrant, with margin from axes
+        angle: i * 90 + 15 + Math.random() * 60,
         // Minimum distance increased to 175 to clear the central logo and text
         distance: 175 + Math.random() * 75,
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],

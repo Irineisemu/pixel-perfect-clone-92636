@@ -42,13 +42,20 @@ export const JusRadarReveal = () => {
   const [showSweep, setShowSweep] = useState(false);
   const [blips, setBlips] = useState<BlipData[]>([]);
   const [radarAngle, setRadarAngle] = useState(0);
+  const startTimeRef = useRef<number | null>(null);
   
-  // Use useAnimationFrame to update radar angle
+  // Use useAnimationFrame to update radar angle for perfect sync
   useAnimationFrame((time) => {
     if (showSweep) {
+      if (startTimeRef.current === null) {
+        startTimeRef.current = time;
+      }
       // 360 degrees in 5 seconds (5000ms)
-      const angle = (time / 5000 * 360) % 360;
+      const elapsed = time - startTimeRef.current;
+      const angle = (elapsed / 5000 * 360) % 360;
       setRadarAngle(angle);
+    } else {
+      startTimeRef.current = null;
     }
   });
 
@@ -59,7 +66,7 @@ export const JusRadarReveal = () => {
         id: Math.random().toString(36).substr(2, 9),
         // Spread blips roughly in 4 quadrants (90 deg apart)
         angle: (i * 90) + Math.random() * 45,
-        distance: 250 + Math.random() * 250,
+        distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));
@@ -203,19 +210,13 @@ export const JusRadarReveal = () => {
               />
             ))}
             
-            {/* The rotating radar beam - Driven by CSS animation for maximum smoothness */}
+            {/* The rotating radar beam - Driven by state for perfect sync */}
             <motion.div
-              initial={{ rotate: 0 }}
-              animate={{ rotate: 360 }}
-              transition={{ 
-                duration: 5, 
-                ease: "linear",
-                repeat: Infinity
-              }}
-              className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"
-              style={{
+              style={{ 
+                rotate: radarAngle,
                 background: "conic-gradient(from 0deg, rgba(59,130,246,0.2) 0deg, rgba(59,130,246,0.1) 20deg, transparent 90deg)"
               }}
+              className="absolute w-[1200px] h-[1200px] rounded-full overflow-hidden"
             >
               {/* Leading edge line */}
               <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left -rotate-90" />
@@ -231,13 +232,14 @@ export const JusRadarReveal = () => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
                     
-                    const newAngle = (radarAngle - 40 - Math.random() * 200 + 360) % 360;
+                    // Generate new angle far enough from the current one
+                    const newAngle = (radarAngle + 90 + Math.random() * 200) % 360;
                     
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 250 + Math.random() * 250,
+                      distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };
@@ -336,9 +338,9 @@ const BlipController = ({
     if (hasBeenDetected) return;
 
     const diff = (radarAngle - blip.angle + 360) % 360;
-    // Detect when the radar beam passes within 4 degrees of the blip angle.
-    // Using a tight threshold ensures immediate synchronization.
-    if (diff >= 0 && diff < 4) {
+    // Detect when the radar beam passes within a very tight range
+    // Since we now drive rotation from state, 2 degrees is plenty and very precise
+    if (diff >= 0 && diff < 2.5) {
       setIsDetected(true);
       setHasBeenDetected(true);
       

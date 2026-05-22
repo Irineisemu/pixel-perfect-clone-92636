@@ -67,9 +67,8 @@ export const JusRadarReveal = () => {
         id: Math.random().toString(36).substr(2, 9),
         quadrant: i,
         // Enforce wider spacing: use 90 degrees per quadrant, but restrict to middle 60 degrees to avoid axes
-        // And increase distance spread
-        angle: i * 90 + 15 + Math.random() * 60,
-        distance: 120 + Math.random() * 120,
+        // Minimum distance increased to 175 to clear the central logo and text
+        distance: 175 + Math.random() * 75,
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));
@@ -241,7 +240,7 @@ export const JusRadarReveal = () => {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 120 + Math.random() * 120,
+                      distance: 175 + Math.random() * 75,
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };

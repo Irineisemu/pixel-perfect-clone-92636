@@ -215,15 +215,23 @@ export const JusRadarReveal = () => {
                 blip={blip} 
                 radarAngle={radarAngle} 
                 onScanComplete={(id) => {
-                  // After blip is scanned and faded, replace it with a new one at a different position
-                  setBlips(prev => prev.map(b => b.id === id ? {
-                    ...b,
-                    id: Math.random().toString(36).substr(2, 9),
-                    angle: (b.angle + 120 + Math.random() * 120) % 360,
-                    distance: 220 + Math.random() * 200,
-                    processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
-                    lastScannedAt: 0
-                  } : b));
+                  setBlips(prev => prev.map(b => {
+                    if (b.id !== id) return b;
+                    
+                    // Place the new blip at an angle that is BEHIND the current sweep
+                    // so it won't be revealed until the next rotation.
+                    // If radar is at 100, we place it at 90 (or 100 - 30 - random(200))
+                    const newAngle = (radarAngle - 40 - Math.random() * 200 + 360) % 360;
+                    
+                    return {
+                      ...b,
+                      id: Math.random().toString(36).substr(2, 9),
+                      angle: newAngle,
+                      distance: 250 + Math.random() * 180,
+                      processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
+                      lastScannedAt: 0
+                    };
+                  }));
                 }}
               />
             ))}

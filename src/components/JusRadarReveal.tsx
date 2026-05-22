@@ -35,7 +35,6 @@ interface BlipData {
   lastScannedAt: number;
   quadrant: number;
 }
-}
 
 export const JusRadarReveal = () => {
   const [displayText, setDisplayText] = useState("");

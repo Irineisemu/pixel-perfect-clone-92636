@@ -24,9 +24,9 @@ export const JusRadarReveal = () => {
 
   useEffect(() => {
     if (showSweep) {
-      const newBlips = [...Array(6)].map((_, i) => ({
-        angle: (i * 60) + (Math.random() * 40),
-        distance: 180 + (Math.random() * 250),
+      const newBlips = [...Array(3)].map((_, i) => ({
+        angle: (i * 120) + (Math.random() * 60),
+        distance: 280 + (Math.random() * 200),
         processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length]
       }));
       setBlips(newBlips);

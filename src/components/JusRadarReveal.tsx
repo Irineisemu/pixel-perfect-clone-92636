@@ -64,9 +64,9 @@ export const JusRadarReveal = () => {
       // Start with 4 blips spread across the radar for more activity
       const initialBlips = [...Array(4)].map((_, i) => ({
         id: Math.random().toString(36).substr(2, 9),
-        // Spread blips roughly in 4 quadrants (90 deg apart)
-        angle: (i * 90) + 15 + Math.random() * 60,
-        distance: 140 + Math.random() * 90, // Keep between 140-230px (not too close to center, not beyond border)
+        // Spread blips roughly in 4 quadrants (90 deg apart) with better variation
+        angle: (i * 90) + 10 + Math.random() * 70,
+        distance: 130 + Math.random() * 60, // Safe range (130-190px) to stay inside boundaries
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));

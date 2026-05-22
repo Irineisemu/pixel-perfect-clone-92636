@@ -42,8 +42,8 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
   const generatePing = (width: number, height: number): Ping | null => {
     const centerX = width / 2;
     const centerY = height / 2;
-    const maxRadius = Math.min(width, height) * 0.45;
-    const deadZoneRadius = maxRadius * 0.5; // Increased dead zone to push pings further from center
+    const maxRadius = Math.min(width, height) * 0.42;
+    const deadZoneRadius = maxRadius * 0.6; // Increased dead zone to push pings further from center
     
     let attempts = 0;
     while (attempts < 50) {

@@ -170,8 +170,8 @@ export const JusRadarReveal = () => {
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: "blur(20px)" }}
-            transition={{ duration: 2, ease: "easeInOut" }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 1, ease: "easeOut" }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-visible"
           >
             {/* Radar Grid Circles */}
@@ -266,8 +266,8 @@ export const JusRadarReveal = () => {
               key="text"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20, filter: "blur(12px)", scale: 0.9 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.4, ease: "easeIn" }}
               className="text-4xl md:text-6xl font-bold tracking-[0.25em] text-white font-mono"
             >
               {displayText}
@@ -284,10 +284,10 @@ export const JusRadarReveal = () => {
               key="logo"
               initial={{ opacity: 0, scale: 0.8, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.8, y: -30, filter: "blur(15px)" }}
+              exit={{ opacity: 0, scale: 0.9, y: -20 }}
               transition={{ 
-                opacity: { duration: 0.6 },
-                scale: { duration: 0.6 },
+                opacity: { duration: 0.5 },
+                scale: { duration: 0.5 },
                 y: { type: "spring", stiffness: 100, damping: 15 }
               }}
               className="flex flex-col items-center gap-6"
@@ -367,17 +367,15 @@ const BlipController = ({
 const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
+      initial={{ opacity: 0, scale: 0.8 }}
       animate={{ 
         opacity: 1, 
-        scale: 1, 
-        filter: "blur(0px)" 
+        scale: 1
       }}
       exit={{ 
         opacity: 0, 
-        scale: 0.5, 
-        filter: "blur(12px)",
-        transition: { duration: 1.5 } 
+        scale: 0.9,
+        transition: { duration: 0.8, ease: "easeIn" } 
       }}
       className="absolute flex flex-col items-center gap-3"
       style={{

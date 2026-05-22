@@ -400,14 +400,22 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
           className="absolute inset-[-6px] border-2 border-blue-400/40 rounded-full animate-ping"
           style={{ animationDuration: '2s' }}
         />
+        {/* Needle growing UP from the dot */}
+        <motion.div
+          initial={{ scaleY: 0, opacity: 0 }}
+          animate={{ scaleY: 1, opacity: 1 }}
+          transition={{ delay: 0.15, duration: 0.35, ease: "easeOut" }}
+          className="absolute left-1/2 bottom-full w-[1px] h-[14px] bg-gradient-to-t from-blue-400 to-blue-400/40"
+          style={{ transformOrigin: 'bottom center', transform: `translateX(-50%) rotate(${isRightSide ? '-15deg' : '15deg'})` }}
+        />
       </div>
       
-      {/* The Card - Offset based on position to avoid cutting */}
+      {/* The Card */}
       <motion.div
         initial={{ opacity: 0, y: 5, x: isRightSide ? -10 : 10 }}
         animate={{ opacity: 1, y: 0, x: isRightSide ? -22 : 22 }}
-        transition={{ delay: 0.1, duration: 0.4 }}
-        className="absolute bottom-3 whitespace-nowrap"
+        transition={{ delay: 0.35, duration: 0.4 }}
+        className="absolute bottom-5 whitespace-nowrap"
       >
         <div className="flex flex-col items-start bg-blue-950/80 backdrop-blur-xl border border-blue-400/30 rounded-lg px-3 py-2 shadow-2xl">
           <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">Detecção</span>
@@ -415,11 +423,6 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
             {blip.processName}
           </span>
         </div>
-        {/* Connector line */}
-        <div 
-          className={`w-[1px] h-2 bg-gradient-to-b from-blue-400/40 to-transparent mt-[-1px] ${isRightSide ? 'ml-auto mr-6' : 'mr-auto ml-6'}`} 
-          style={{ transform: `rotate(${isRightSide ? '-15deg' : '15deg'})` }}
-        />
       </motion.div>
     </motion.div>
   );

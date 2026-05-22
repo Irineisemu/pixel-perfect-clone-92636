@@ -43,14 +43,14 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
     const centerX = width / 2;
     const centerY = height / 2;
     const maxRadius = Math.min(width, height) * 0.45;
-    const deadZoneRadius = maxRadius * 0.3; // Rule: 30% dead zone
+    const deadZoneRadius = maxRadius * 0.5; // Increased dead zone to push pings further from center
     
     let attempts = 0;
-    while (attempts < 10) {
+    while (attempts < 50) {
       attempts++;
       const angleDeg = Math.random() * 360;
       const angleRad = (angleDeg - 90) * Math.PI / 180;
-      const radius = deadZoneRadius + Math.random() * (maxRadius - deadZoneRadius);
+      const radius = Math.sqrt(Math.random() * (maxRadius * maxRadius - deadZoneRadius * deadZoneRadius) + deadZoneRadius * deadZoneRadius);
       
       const x = centerX + Math.cos(angleRad) * radius;
       const y = centerY + Math.sin(angleRad) * radius;
@@ -68,7 +68,7 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
       const tooClose = pingsRef.current.some(p => {
         const dx = p.x - x;
         const dy = p.y - y;
-        return Math.sqrt(dx * dx + dy * dy) < 80;
+        return Math.sqrt(dx * dx + dy * dy) < 120; // Increased distance to prevent overlapping/clumping
       });
 
       if (tooClose) continue;

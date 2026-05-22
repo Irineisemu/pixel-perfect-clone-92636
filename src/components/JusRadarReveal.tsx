@@ -234,7 +234,7 @@ export const JusRadarReveal = () => {
                     
                     // Generate new angle far enough from the current one
                     const currentAngle = radarAngleMV.get();
-                    const newAngle = (currentAngle + 120 + Math.random() * 180) % 360;
+                    const newAngle = (currentAngle + 120 + Math.random() * 160) % 360;
                     
                     return {
                       ...b,

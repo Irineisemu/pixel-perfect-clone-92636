@@ -306,7 +306,8 @@ export const JusRadarReveal = () => {
   );
 };
 
-const RadarBlip = memo(({ 
+// Controller handles the detection logic and state
+const BlipController = ({ 
   blip, 
   radarAngle, 
   onScanComplete 
@@ -318,7 +319,6 @@ const RadarBlip = memo(({
   const [isDetected, setIsDetected] = useState(false);
   const [hasBeenDetected, setHasBeenDetected] = useState(false);
 
-  // Separate detection logic to avoid constant re-triggering of animations
   useEffect(() => {
     if (hasBeenDetected) return;
 
@@ -339,54 +339,59 @@ const RadarBlip = memo(({
   return (
     <AnimatePresence>
       {isDetected && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
-          animate={{ 
-            opacity: 1, 
-            scale: 1, 
-            filter: "blur(0px)" 
-          }}
-          exit={{ 
-            opacity: 0, 
-            scale: 0.5, 
-            filter: "blur(12px)",
-            transition: { duration: 1.5 } 
-          }}
-          className="absolute flex flex-col items-center gap-3"
-          style={{
-            left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
-            top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
-            transform: 'translate(-50%, -50%)'
-          }}
-        >
-          {/* Pulsing Dot - Simplified for performance */}
-          <div className="relative w-3 h-3">
-            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] z-30" />
-            
-            {/* Using CSS animation for the pulse to avoid JS/Framer-Motion reconciliation overhead on every frame */}
-            <div 
-              className="absolute inset-[-4px] border-2 border-blue-400/40 rounded-full animate-ping"
-              style={{ animationDuration: '2s' }}
-            />
-          </div>
-          
-          {/* Label */}
-          <motion.div
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-            className="whitespace-nowrap pointer-events-none"
-          >
-            <div className="flex flex-col items-start bg-blue-950/60 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
-              <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
-              <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
-                {blip.processName}
-              </span>
-            </div>
-            <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
-          </motion.div>
-        </motion.div>
+        <RadarBlipVisual blip={blip} />
       )}
     </AnimatePresence>
+  );
+};
+
+// Visual component is memoized and doesn't receive radarAngle, 
+// ensuring animations are perfectly smooth and never re-rendered by the sweep
+const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
+        filter: "blur(0px)" 
+      }}
+      exit={{ 
+        opacity: 0, 
+        scale: 0.5, 
+        filter: "blur(12px)",
+        transition: { duration: 1.5 } 
+      }}
+      className="absolute flex flex-col items-center gap-3"
+      style={{
+        left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+        top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+        transform: 'translate(-50%, -50%)'
+      }}
+    >
+      <div className="relative w-3 h-3">
+        <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] z-30" />
+        {/* CSS Ping Animation for rock-solid stability */}
+        <div 
+          className="absolute inset-[-6px] border-2 border-blue-400/40 rounded-full animate-ping"
+          style={{ animationDuration: '2s' }}
+        />
+      </div>
+      
+      <motion.div
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.6 }}
+        className="whitespace-nowrap pointer-events-none"
+      >
+        <div className="flex flex-col items-start bg-blue-950/70 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
+          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
+          <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
+            {blip.processName}
+          </span>
+        </div>
+        <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
+      </motion.div>
+    </motion.div>
   );
 });

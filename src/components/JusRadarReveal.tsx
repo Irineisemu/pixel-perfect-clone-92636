@@ -322,23 +322,19 @@ const RadarBlip = ({
   const [hasBeenDetected, setHasBeenDetected] = useState(false);
 
   useEffect(() => {
-    // Check if radar sweep is passing over this blip's angle
-    // conic-gradient is clockwise.
-    // The sweep leading edge is at radarAngle.
-    // We check if the radarAngle just passed the blip angle.
     const diff = (radarAngle - blip.angle + 360) % 360;
     
-    // If the sweep leading edge (radarAngle) is within 15 degrees after the blip angle
-    if (diff > 0 && diff < 15 && !isDetected && !hasBeenDetected) {
+    // Trigger when the leading edge (radarAngle) passes the blip
+    if (diff > 0 && diff < 20 && !isDetected && !hasBeenDetected) {
       setIsDetected(true);
       setHasBeenDetected(true);
       
-      // Keep it visible for 4 seconds then trigger removal/repositioning
+      // Stay visible for 5 seconds (cleaner, more time to read)
       setTimeout(() => {
         setIsDetected(false);
-        // Give it some time to fade out before informing parent
-        setTimeout(() => onScanComplete(blip.id), 1100);
-      }, 4000);
+        // Smoother exit time
+        setTimeout(() => onScanComplete(blip.id), 2000);
+      }, 5000);
     }
   }, [radarAngle, blip.angle, isDetected, hasBeenDetected, blip.id, onScanComplete]);
 
@@ -346,7 +342,7 @@ const RadarBlip = ({
     <AnimatePresence>
       {isDetected && (
         <motion.div
-          initial={{ opacity: 0, scale: 0, filter: "blur(10px)" }}
+          initial={{ opacity: 0, scale: 0.5, filter: "blur(12px)" }}
           animate={{ 
             opacity: 1, 
             scale: 1, 
@@ -354,41 +350,50 @@ const RadarBlip = ({
           }}
           exit={{ 
             opacity: 0, 
-            scale: 0.8, 
-            filter: "blur(10px)",
-            transition: { duration: 1 } 
+            scale: 0.7, 
+            filter: "blur(15px)",
+            transition: { duration: 1.5, ease: "easeIn" } 
           }}
-          className="absolute flex flex-col items-center gap-2"
+          className="absolute flex flex-col items-center gap-3"
           style={{
             left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
             top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
             transform: 'translate(-50%, -50%)'
           }}
         >
-          {/* The actual dot/ping */}
-          <div className="relative w-2.5 h-2.5">
-            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_15px_rgba(59,130,246,1)] z-30" />
+          {/* Pulsing Dot */}
+          <div className="relative w-3 h-3">
+            <div className="absolute inset-0 bg-blue-400 rounded-full shadow-[0_0_20px_rgba(59,130,246,0.8)] z-30" />
             <motion.div 
-              animate={{ scale: [1, 3], opacity: [0.8, 0] }}
-              transition={{ duration: 1, repeat: Infinity }}
-              className="absolute inset-0 bg-blue-400/60 rounded-full" 
+              animate={{ 
+                scale: [1, 2.8], 
+                opacity: [0.7, 0],
+                borderWidth: ["2px", "1px"]
+              }}
+              transition={{ 
+                duration: 2, 
+                repeat: Infinity,
+                ease: "easeOut" 
+              }}
+              className="absolute inset-[-4px] border border-blue-400/50 rounded-full" 
             />
           </div>
           
-          {/* The label */}
+          {/* Label with smooth entry */}
           <motion.div
-            initial={{ opacity: 0, y: 5 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
+            transition={{ delay: 0.4, duration: 0.8 }}
             className="whitespace-nowrap pointer-events-none"
           >
-            <div className="flex flex-col items-start bg-blue-500/10 backdrop-blur-md border border-blue-400/20 rounded px-2 py-1 shadow-lg">
-              <span className="text-[8px] uppercase tracking-widest text-blue-400/60 font-mono leading-none mb-1">Processo Detectado</span>
-              <span className="text-[10px] font-bold text-blue-100 font-mono tracking-wide uppercase">
+            <div className="flex flex-col items-start bg-blue-950/40 backdrop-blur-xl border border-blue-400/20 rounded-lg px-3 py-2 shadow-2xl">
+              <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/70 font-mono leading-none mb-1.5 font-bold">Detecção</span>
+              <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
                 {blip.processName}
               </span>
             </div>
-            <div className="w-[1px] h-3 bg-gradient-to-t from-blue-400/40 to-transparent mx-auto mt-[-4px]" />
+            {/* Elegant connector */}
+            <div className="w-[1px] h-4 bg-gradient-to-t from-blue-400/30 to-transparent mx-auto mt-[-2px]" />
           </motion.div>
         </motion.div>
       )}

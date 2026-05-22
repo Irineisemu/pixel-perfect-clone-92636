@@ -17,7 +17,14 @@ const LEGAL_PROCESSES = [
   "Indenizatória",
   "Despejo",
   "Busca e Apreensão",
-  "Reintegração de Posse"
+  "Reintegração de Posse",
+  "Ação Monitória",
+  "Execução de Título",
+  "Divórcio",
+  "Guarda Compartilhada",
+  "Interdição",
+  "Liminar Deferida",
+  "Tutela de Urgência"
 ];
 
 interface BlipData {

@@ -12,7 +12,7 @@ interface Ping {
 }
 
 interface RadarBackgroundProps {
-  containerRef: React.RefObject<HTMLElement>;
+  containerRef: React.RefObject<HTMLElement | null>;
 }
 
 export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }) => {

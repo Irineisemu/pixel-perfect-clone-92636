@@ -20,6 +20,20 @@ export const JusRadarReveal = () => {
   const [isScrambling, setIsScrambling] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [showSweep, setShowSweep] = useState(false);
+  const [blips, setBlips] = useState<{ angle: number; distance: number; processName: string }[]>([]);
+
+  useEffect(() => {
+    if (showSweep) {
+      const newBlips = [...Array(6)].map((_, i) => ({
+        angle: (i * 60) + (Math.random() * 40),
+        distance: 180 + (Math.random() * 250),
+        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length]
+      }));
+      setBlips(newBlips);
+    } else {
+      setBlips([]);
+    }
+  }, [showSweep]);
 
   useEffect(() => {
     let isActive = true;
@@ -90,7 +104,7 @@ export const JusRadarReveal = () => {
         setShowSweep(true);
         
         // Let the sweep run for a significant time
-        await new Promise((resolve) => setTimeout(resolve, 8000)); 
+        await new Promise((resolve) => setTimeout(resolve, 12000)); 
         
         if (!isActive) return;
         setShowSweep(false);
@@ -174,25 +188,24 @@ export const JusRadarReveal = () => {
             </motion.div>
 
             {/* Random "Blips" (Targets) that appear when scanned */}
-            {[...Array(6)].map((_, i) => {
-              const processName = LEGAL_PROCESSES[i % LEGAL_PROCESSES.length];
-              // Pre-calculate positions to avoid shifts on re-renders within the same sweep
-              const angle = (i * 60) + (Math.random() * 40);
-              const distance = 180 + (Math.random() * 250);
+            {blips.map((blip, i) => {
+              const { angle, distance, processName } = blip;
               
               return (
                 <motion.div
                   key={`blip-${i}`}
-                  initial={{ opacity: 0, scale: 0 }}
+                  initial={{ opacity: 0, scale: 0, filter: "blur(8px)" }}
                   animate={{ 
                     opacity: [0, 1, 1, 0],
-                    scale: [0.5, 1, 1, 0.5]
+                    scale: [0.7, 1.1, 1.1, 0.7],
+                    filter: ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]
                   }}
                   transition={{
-                    duration: 4,
+                    duration: 6,
+                    times: [0, 0.15, 0.85, 1],
                     repeat: Infinity,
-                    delay: i * 1.2 + Math.random(),
-                    repeatDelay: Math.random() * 5
+                    delay: i * 1.5,
+                    repeatDelay: 1 + Math.random() * 2
                   }}
                   className="absolute flex flex-col items-center gap-2"
                   style={{
@@ -214,8 +227,9 @@ export const JusRadarReveal = () => {
                   
                   {/* The label */}
                   <motion.div
-                    initial={{ opacity: 0, x: -5 }}
-                    animate={{ opacity: 1, x: 0 }}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5, duration: 0.8 }}
                     className="whitespace-nowrap pointer-events-none"
                   >
                     <div className="flex flex-col items-start bg-blue-500/10 backdrop-blur-md border border-blue-400/20 rounded px-2 py-1 shadow-lg">

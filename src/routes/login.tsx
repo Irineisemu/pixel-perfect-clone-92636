@@ -59,7 +59,8 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen w-full overflow-hidden bg-background">
       {/* Left Panel - Modern Background */}
-      <div className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
+      <div ref={leftPanelRef} className="hidden lg:flex flex-1 relative items-center justify-center p-12 bg-primary overflow-hidden">
+        <RadarBackground containerRef={leftPanelRef} />
         <DottedSurface className="opacity-100" />
         
         {/* Glow effect behind the animation */}

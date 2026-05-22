@@ -66,7 +66,7 @@ export const JusRadarReveal = () => {
         id: Math.random().toString(36).substr(2, 9),
         // Spread blips roughly in 4 quadrants (90 deg apart)
         angle: (i * 90) + Math.random() * 45,
-        distance: 250 + Math.random() * 250,
+        distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));

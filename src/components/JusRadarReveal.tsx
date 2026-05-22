@@ -367,8 +367,8 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
       }}
       className="absolute flex flex-col items-center gap-3"
       style={{
-        left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
-        top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+        left: `calc(50% + ${Math.cos((blip.angle - 90) * (Math.PI / 180)) * blip.distance}px)`,
+        top: `calc(50% + ${Math.sin((blip.angle - 90) * (Math.PI / 180)) * blip.distance}px)`,
         transform: 'translate(-50%, -50%)'
       }}
     >

@@ -323,7 +323,9 @@ const BlipController = ({
     if (hasBeenDetected) return;
 
     const diff = (radarAngle - blip.angle + 360) % 360;
-    if (diff > 0 && diff < 15) {
+    // Detect when the radar beam passes within 4 degrees of the blip angle.
+    // Using a tight threshold ensures immediate synchronization.
+    if (diff >= 0 && diff < 4) {
       setIsDetected(true);
       setHasBeenDetected(true);
       

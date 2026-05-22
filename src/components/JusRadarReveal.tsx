@@ -12,7 +12,12 @@ const LEGAL_PROCESSES = [
   "Habeas Corpus",
   "Danos Morais",
   "Inventário",
-  "Cobrança Judiciária"
+  "Cobrança Judiciária",
+  "Pensão Alimentícia",
+  "Indenizatória",
+  "Despejo",
+  "Busca e Apreensão",
+  "Reintegração de Posse"
 ];
 
 interface BlipData {

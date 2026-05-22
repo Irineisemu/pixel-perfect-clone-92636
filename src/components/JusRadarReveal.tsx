@@ -12,7 +12,19 @@ const LEGAL_PROCESSES = [
   "Habeas Corpus",
   "Danos Morais",
   "Inventário",
-  "Cobrança Judiciária"
+  "Cobrança Judiciária",
+  "Pensão Alimentícia",
+  "Indenizatória",
+  "Despejo",
+  "Busca e Apreensão",
+  "Reintegração de Posse",
+  "Ação Monitória",
+  "Execução de Título",
+  "Divórcio",
+  "Guarda Compartilhada",
+  "Interdição",
+  "Liminar Deferida",
+  "Tutela de Urgência"
 ];
 
 interface BlipData {
@@ -42,12 +54,13 @@ export const JusRadarReveal = () => {
 
   useEffect(() => {
     if (showSweep) {
-      // Start with 2 blips at different angles to keep it "clean"
-      const initialBlips = [...Array(2)].map((_, i) => ({
+      // Start with 4 blips spread across the radar for more activity
+      const initialBlips = [...Array(4)].map((_, i) => ({
         id: Math.random().toString(36).substr(2, 9),
-        angle: (i * 180) + Math.random() * 90,
-        distance: 250 + Math.random() * 180,
-        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length],
+        // Spread blips roughly in 4 quadrants (90 deg apart)
+        angle: (i * 90) + Math.random() * 45,
+        distance: 80 + Math.random() * 120,
+        processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));
       setBlips(initialBlips);
@@ -205,7 +218,7 @@ export const JusRadarReveal = () => {
               }}
             >
               {/* Leading edge line */}
-              <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left" />
+              <div className="absolute top-1/2 left-1/2 w-1/2 h-[2px] bg-gradient-to-r from-blue-400/40 to-transparent origin-left -rotate-90" />
             </motion.div>
 
             {/* Realistic Radar Blips */}
@@ -224,7 +237,7 @@ export const JusRadarReveal = () => {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 250 + Math.random() * 180,
+                      distance: 80 + Math.random() * 120,
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };
@@ -366,8 +379,8 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
       }}
       className="absolute flex flex-col items-center gap-3"
       style={{
-        left: `calc(50% + ${Math.cos(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
-        top: `calc(50% + ${Math.sin(blip.angle * (Math.PI / 180)) * blip.distance}px)`,
+        left: `calc(50% + ${Math.cos((blip.angle - 90) * (Math.PI / 180)) * blip.distance}px)`,
+        top: `calc(50% + ${Math.sin((blip.angle - 90) * (Math.PI / 180)) * blip.distance}px)`,
         transform: 'translate(-50%, -50%)'
       }}
     >

@@ -15,21 +15,42 @@ const LEGAL_PROCESSES = [
   "Cobrança Judiciária"
 ];
 
+interface BlipData {
+  id: string;
+  angle: number;
+  distance: number;
+  processName: string;
+  lastScannedAt: number;
+}
+
 export const JusRadarReveal = () => {
   const [displayText, setDisplayText] = useState("");
   const [isScrambling, setIsScrambling] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [showSweep, setShowSweep] = useState(false);
-  const [blips, setBlips] = useState<{ angle: number; distance: number; processName: string }[]>([]);
+  const [blips, setBlips] = useState<BlipData[]>([]);
+  const [radarAngle, setRadarAngle] = useState(0);
+  
+  // Use useAnimationFrame to update radar angle
+  useAnimationFrame((time) => {
+    if (showSweep) {
+      // 360 degrees in 5 seconds (5000ms)
+      const angle = (time / 5000 * 360) % 360;
+      setRadarAngle(angle);
+    }
+  });
 
   useEffect(() => {
     if (showSweep) {
-      const newBlips = [...Array(3)].map((_, i) => ({
-        angle: (i * 120) + (Math.random() * 60),
-        distance: 280 + (Math.random() * 200),
-        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length]
+      // Start with 4 blips at different angles
+      const initialBlips = [...Array(4)].map((_, i) => ({
+        id: Math.random().toString(36).substr(2, 9),
+        angle: (i * 90) + Math.random() * 60,
+        distance: 220 + Math.random() * 200,
+        processName: LEGAL_PROCESSES[i % LEGAL_PROCESSES.length],
+        lastScannedAt: 0
       }));
-      setBlips(newBlips);
+      setBlips(initialBlips);
     } else {
       setBlips([]);
     }

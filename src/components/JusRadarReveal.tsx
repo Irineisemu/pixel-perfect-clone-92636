@@ -184,10 +184,16 @@ export const JusRadarReveal = () => {
         await new Promise((resolve) => setTimeout(resolve, 12000)); 
         
         if (!isActive) return;
+        
+        // BUG 2 Fix: Smooth fade out instead of abrupt cut
         setShowSweep(false);
+        // Wait for the fade-out animation duration (~1s transition in motion.div + buffer)
+        await new Promise((resolve) => setTimeout(resolve, 1500));
 
-        // Transition out of logo reveal phase
-        await new Promise((resolve) => setTimeout(resolve, 3000));
+        if (!isActive) return;
+        // Fade out the logo/finished state before restarting
+        setIsFinished(false);
+        await new Promise((resolve) => setTimeout(resolve, 800));
       }
     };
 

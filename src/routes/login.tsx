@@ -25,6 +25,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const leftPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/" });

@@ -65,8 +65,8 @@ export const JusRadarReveal = () => {
       const initialBlips = [...Array(4)].map((_, i) => ({
         id: Math.random().toString(36).substr(2, 9),
         // Spread blips roughly in 4 quadrants (90 deg apart) with better variation
-        angle: (i * 90) + 10 + Math.random() * 70,
-        distance: 80 + Math.random() * 80, // Range (80-160px) to stay safely inside boundaries
+        angle: (i * 90) + 15 + Math.random() * 60,
+        distance: 130 + Math.random() * 80, // Range (130-210px) to push pings further from center
         processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
         lastScannedAt: 0
       }));
@@ -234,13 +234,13 @@ export const JusRadarReveal = () => {
                     
                     // Generate new angle far enough from the current one
                     const currentAngle = radarAngleMV.get();
-                    const newAngle = (currentAngle + 120 + Math.random() * 180) % 360;
+                    const newAngle = (currentAngle + 120 + Math.random() * 160) % 360;
                     
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 80 + Math.random() * 80, // Safe range (80-160px)
+                      distance: 130 + Math.random() * 80, // Safe range (130-210px) to push pings further from center
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };
@@ -409,9 +409,11 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
         transition={{ delay: 0.2, duration: 0.5 }}
         className="absolute top-4 whitespace-nowrap"
       >
-        <div className="flex flex-col items-start bg-blue-950/80 backdrop-blur-xl border border-blue-400/30 rounded-lg px-3 py-2 shadow-2xl">
-          <span className="text-[7px] uppercase tracking-[0.2em] text-blue-400/80 font-mono leading-none mb-1.5 font-bold">Detecção</span>
-          <span className="text-[11px] font-bold text-white font-mono tracking-wider uppercase">
+        <div className="flex flex-col items-start bg-slate-950/95 backdrop-blur-2xl border border-blue-400/40 rounded-xl px-4 py-3 shadow-[0_0_40px_rgba(59,130,246,0.15)] ring-1 ring-white/5">
+          <span className="text-[9px] uppercase tracking-[0.15em] text-blue-400 font-sans font-bold mb-1 opacity-80">
+            Processo Detectado
+          </span>
+          <span className="text-[13px] font-bold text-white font-sans tracking-wide">
             {blip.processName}
           </span>
         </div>

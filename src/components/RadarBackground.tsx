@@ -42,8 +42,8 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
   const generatePing = (width: number, height: number): Ping | null => {
     const centerX = width / 2;
     const centerY = height / 2;
-    const maxRadius = Math.min(width, height) * 0.45;
-    const deadZoneRadius = maxRadius * 0.5; // Increased dead zone to push pings further from center
+    const maxRadius = Math.min(width, height) * 0.42;
+    const deadZoneRadius = maxRadius * 0.6; // Increased dead zone to push pings further from center
     
     let attempts = 0;
     while (attempts < 50) {
@@ -98,9 +98,13 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
     const updateDimensions = () => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
       dimensionsRef.current = { width: rect.width, height: rect.height };
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      ctx.scale(dpr, dpr);
     };
 
     const resizeObserver = new ResizeObserver(updateDimensions);
@@ -156,42 +160,58 @@ export const RadarBackground: React.FC<RadarBackgroundProps> = ({ containerRef }
 
         if (ping.state === 'active' && ping.activationTime !== null) {
           const elapsed = time - ping.activationTime;
-          const total = 4000;
+          const total = 4500; // Slightly longer duration
           if (elapsed > total) { ping.state = 'dead'; return; }
 
-          const alpha = elapsed < 300 ? elapsed / 300 : elapsed > 3000 ? 1 - (elapsed - 3000) / 1000 : 1;
+          const alpha = elapsed < 400 ? elapsed / 400 : elapsed > 3500 ? 1 - (elapsed - 3500) / 1000 : 1;
           
           ctx.save();
-          // Draw card/label
-          const isOnRight = ping.x > centerX;
-          const cardX = isOnRight ? ping.x - 140 : ping.x + 20;
-          const cardY = ping.y - 20;
-
-          ctx.fillStyle = `rgba(10, 20, 40, ${alpha * 0.8})`;
-          ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * 0.4})`;
-          ctx.lineWidth = 1;
           
+          // Improved card/label positioning
+          const isOnRight = ping.x > centerX;
+          const cardWidth = 140;
+          const cardHeight = 45;
+          const cardX = isOnRight ? ping.x - cardWidth - 15 : ping.x + 15;
+          const cardY = ping.y - cardHeight / 2;
+
+          // Shadow for better legibility
+          ctx.shadowBlur = 4;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+
           // Draw card background
+          ctx.fillStyle = `rgba(8, 15, 30, ${alpha * 0.9})`;
+          ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * 0.6})`;
+          ctx.lineWidth = 1.5;
+          
           ctx.beginPath();
-          ctx.roundRect(cardX, cardY, 120, 40, 6);
+          if (ctx.roundRect) {
+            ctx.roundRect(cardX, cardY, cardWidth, cardHeight, 4);
+          } else {
+            ctx.rect(cardX, cardY, cardWidth, cardHeight);
+          }
           ctx.fill();
           ctx.stroke();
 
-          // Draw text
-          ctx.fillStyle = `rgba(59, 130, 246, ${alpha * 0.8})`;
-          ctx.font = 'bold 7px monospace';
-          ctx.fillText('DETECÇÃO', cardX + 8, cardY + 15);
-          
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-          ctx.font = 'bold 10px monospace';
-          ctx.fillText(ping.processName.toUpperCase(), cardX + 8, cardY + 30);
+          // Reset shadow for text
+          ctx.shadowBlur = 0;
 
-          // Draw dot
+          // Draw text - "DETECÇÃO" header
           ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`;
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = 'rgba(59, 130, 246, 0.8)';
+          ctx.font = '700 8px "Inter", sans-serif';
+          ctx.fillText('DETECÇÃO DE PROCESSO', cardX + 10, cardY + 16);
+          
+          // Draw text - Process Name (cleaner font, no monospace if it looks weird)
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.font = '600 11px "Inter", sans-serif';
+          const processName = ping.processName.length > 20 ? ping.processName.substring(0, 18) + '...' : ping.processName;
+          ctx.fillText(processName, cardX + 10, cardY + 32);
+
+          // Draw dot with glow
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = 'rgba(59, 130, 246, 0.9)';
+          ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`;
           ctx.beginPath();
-          ctx.arc(ping.x, ping.y, 3, 0, Math.PI * 2);
+          ctx.arc(ping.x, ping.y, 4, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }

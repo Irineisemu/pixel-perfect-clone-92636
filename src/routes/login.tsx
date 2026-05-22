@@ -8,9 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { JusRadarReveal } from "@/components/JusRadarReveal";
-import { RadarBackground } from "@/components/RadarBackground";
+import { JusRadarReveal } from "@/components/JusRadarReveal";
 import { DottedSurface } from "@/components/ui/dotted-surface";
-import { useRef } from "react";
 
 
 

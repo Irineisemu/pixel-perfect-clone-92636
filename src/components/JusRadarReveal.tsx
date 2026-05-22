@@ -227,19 +227,20 @@ export const JusRadarReveal = () => {
               <BlipController 
                 key={blip.id} 
                 blip={blip} 
-                radarAngle={radarAngle} 
+                radarAngleMV={radarAngleMV} 
                 onScanComplete={(id) => {
                   setBlips(prev => prev.map(b => {
                     if (b.id !== id) return b;
                     
                     // Generate new angle far enough from the current one
-                    const newAngle = (radarAngle + 90 + Math.random() * 200) % 360;
+                    const currentAngle = radarAngleMV.get();
+                    const newAngle = (currentAngle + 120 + Math.random() * 180) % 360;
                     
                     return {
                       ...b,
                       id: Math.random().toString(36).substr(2, 9),
                       angle: newAngle,
-                      distance: 100 + Math.random() * 120, // Keep within 100-220px to stay in view
+                      distance: 140 + Math.random() * 90, // Keep within 140-230px
                       processName: LEGAL_PROCESSES[Math.floor(Math.random() * LEGAL_PROCESSES.length)],
                       lastScannedAt: 0
                     };

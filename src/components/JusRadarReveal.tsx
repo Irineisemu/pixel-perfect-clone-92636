@@ -404,7 +404,7 @@ const RadarBlipVisual = memo(({ blip }: { blip: BlipData }) => {
       
       {/* The Card - Offset based on position to avoid cutting */}
       <motion.div
-        initial={{ opacity: 0, y: -5, x: isRightSide ? -20 : 20 }}
+        initial={{ opacity: 0, y: 10, x: isRightSide ? -20 : 20 }}
         animate={{ opacity: 1, y: 0, x: isRightSide ? -40 : 40 }}
         transition={{ delay: 0.1, duration: 0.4 }}
         className="absolute bottom-6 whitespace-nowrap"

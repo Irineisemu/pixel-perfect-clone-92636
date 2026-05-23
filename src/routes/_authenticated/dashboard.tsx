@@ -1,6 +1,6 @@
-import { createFileRoute } from \"@tanstack/react-router\";
-import { AppShell } from \"../../components/AppShell\";
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "../../components/AppShell";
 
-export const Route = createFileRoute(\"/_authenticated/dashboard\")({
-  component: () => <AppShell route=\"inicio\" />,
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  component: () => <AppShell route="inicio" />,
 });

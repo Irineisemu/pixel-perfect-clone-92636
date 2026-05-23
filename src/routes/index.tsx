@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { LandingHero } from "@/components/landing/LandingHero";
+import { PricingSection } from "@/components/PricingSection";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -140,6 +141,29 @@ function LandingPage() {
                    <p className="text-zinc-400 leading-relaxed">{f.desc}</p>
                  </motion.div>
                ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="relative z-30 bg-white text-zinc-950 scroll-mt-24">
+          <PricingSection />
+        </section>
+
+        <section id="about" className="py-28 px-6 bg-[#030711] relative z-30 scroll-mt-24 border-t border-white/5">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-400 mb-4">Sobre o JusRadar</div>
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">
+                Uma central de inteligência para monitorar oportunidades jurídicas.
+              </h2>
+            </div>
+            <div className="space-y-5 text-lg leading-relaxed text-zinc-400">
+              <p>
+                O JusRadar combina monitoramento processual, descoberta por fontes e alertas de movimentações para que escritórios acompanhem o mercado sem depender de buscas manuais.
+              </p>
+              <p>
+                A landing agora vem antes do login: visitantes navegam pelas seções públicas e só entram na autenticação quando clicam para acessar ou criar conta.
+              </p>
             </div>
           </div>
         </section>

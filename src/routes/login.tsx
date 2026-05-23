@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Radar } from "lucide-react";
 import { JusRadarReveal } from "@/components/JusRadarReveal";
 import { DottedSurface } from "@/components/ui/dotted-surface";
 
@@ -77,6 +77,13 @@ function LoginPage() {
       {/* Right Panel - Login Form */}
       <div className="flex flex-1 flex-col justify-center items-center px-6 py-12 lg:px-8 bg-card">
         <div className="w-full max-w-sm">
+          <Link to="/" className="mb-10 inline-flex items-center gap-2 text-sm font-bold text-foreground hover:text-primary transition-colors">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <Radar className="h-4 w-4" />
+            </span>
+            JusRadar
+          </Link>
+
           <div className="mb-10">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Bem-vindo de volta

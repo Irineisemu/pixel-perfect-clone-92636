@@ -25,7 +25,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/" });
+    if (!loading && user) navigate({ to: "/dashboard" });
   }, [user, loading, navigate]);
 
   async function handleSubmit(e: FormEvent) {
@@ -38,14 +38,14 @@ function LoginPage() {
       return;
     }
     toast.success("Bem-vindo de volta");
-    navigate({ to: "/" });
+    navigate({ to: "/dashboard" });
   }
 
   const handleGoogleSignIn = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/`,
+        redirectTo: `${window.location.origin}/dashboard`,
       },
     });
     if (error) {

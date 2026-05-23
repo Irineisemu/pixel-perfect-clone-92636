@@ -83,7 +83,7 @@ export function AppShell({ route, children }: { route: "inicio" | "alvos" | "con
   const { user } = useAuth();
   const greetingName = ((user?.user_metadata as any)?.name || user?.email?.split("@")[0] || "advogado(a)").split(" ")[0];
   const onNav = (id: string) => {
-    if (id === "inicio") navigate({ to: "/" });
+    if (id === "inicio") navigate({ to: "/dashboard" });
     else if (id === "alvos") navigate({ to: "/alvos" });
     else if (id === "configuracoes") navigate({ to: "/configuracoes" });
     else if (id === "assinatura") navigate({ to: "/assinatura" });

@@ -12,6 +12,7 @@ function AuthenticatedLayout() {
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/login" });
+    if (!loading && user && window.location.pathname === "/") navigate({ to: "/dashboard" });
   }, [user, loading, navigate]);
 
   if (loading) {

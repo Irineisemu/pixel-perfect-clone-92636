@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JusRadar — Inteligência jurídica em tempo real</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ───────────────── tokens ───────────────── */
+  :root{
+    --bg:        #030711;
+    --bg-2:      #060d1f;
+    --line:      rgba(255,255,255,0.08);
+    --line-2:    rgba(255,255,255,0.04);
+    --ink:       #ffffff;
+    --ink-2:     #c7d0e0;
+    --ink-3:     #7a8499;
+    --ink-4:     #4a5468;
+    --blue:      #3b82f6;
+    --blue-glow: #2563eb;
+    --sky:       #38bdf8;
+    --indigo:    #6366f1;
+    --green:     #22c55e;
+    --amber:     #f59e0b;
+    --rose:      #ef4444;
+
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 22px;
+    --r-xl: 28px;
+
+    --sans: 'Manrope', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html, body{margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+  ::selection{ background: rgba(59,130,246,0.4); color:#fff }
+  a{color:inherit; text-decoration:none}
+
+  /* dot-grid texture used everywhere */
+  .dotgrid{
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,0.045) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    background-position: 0 0;
+  }
+
+  .container{ width:100%; max-width: 1240px; margin:0 auto; padding: 0 28px; }
+
+  /* ───────────────── nav ───────────────── */
+  nav.top{
+    position: fixed; inset: 0 0 auto 0; z-index: 60;
+    padding: 22px 0;
+    border-bottom: 1px solid transparent;
+    transition: background .25s, border-color .25s, padding .25s, backdrop-filter .25s;
+  }
+  nav.top.scrolled{
+    padding: 12px 0;
+    background: rgba(3,7,17,0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-row{ display:flex; align-items:center; justify-content:space-between; gap:24px }
+  .brand{ display:flex; align-items:center; gap:10px }
+  .logo-mark{
+    width: 36px; height: 36px; border-radius: 10px;
+    background: #fff;
+    display:grid; place-items:center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.6), 0 8px 30px rgba(59,130,246,0.25);
+  }
+  .logo-mark svg{ width: 22px; height: 22px; color: #030711 }
+  .brand-word{
+    font-weight: 800; font-size: 19px; letter-spacing: -0.02em;
+  }
+  .brand-word em{ font-style: normal; color: var(--blue) }
+  .nav-links{ display:flex; gap: 28px; align-items:center }
+  .nav-links a{ font-size: 13.5px; color: var(--ink-3); font-weight: 500 }
+  .nav-links a:hover{ color: var(--ink) }
+  .nav-cta{ display:flex; gap: 10px; align-items:center }
+  @media (max-width: 880px){
+    .nav-links{ display:none }
+  }
+
+  /* button styles */
+  .btn{
+    display:inline-flex; align-items:center; gap: 8px;
+    height: 40px; padding: 0 18px;
+    border-radius: 12px;
+    font-family: var(--sans); font-size: 13.5px; font-weight: 700;
+    border: 0; cursor: pointer;
+    transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .25s ease;
+    line-height: 1; white-space: nowrap;
+  }
+  .btn-ghost{ background: transparent; color: var(--ink) }
+  .btn-ghost:hover{ background: rgba(255,255,255,0.06) }
+  .btn-primary{
+    background: var(--blue); color: #fff;
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.6), 0 10px 30px -8px rgba(59,130,246,0.65);
+  }
+  .btn-primary:hover{ background:#5896f8; transform: translateY(-1px) }
+  .btn-outline{
+    background: rgba(255,255,255,0.04); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .btn-outline:hover{ background: rgba(255,255,255,0.08) }
+  .btn-lg{ height: 52px; padding: 0 24px; font-size: 14.5px; border-radius: 14px }
+
+  /* ───────────────── hero ───────────────── */
+  .hero{
+    position: relative;
+    min-height: 100vh;
+    padding: 140px 0 60px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero::before{
+    /* radial vignette on bg */
+    content:"";
+    position: absolute; inset:0;
+    background:
+      radial-gradient(70% 60% at 50% 0%, rgba(59,130,246,0.18), transparent 60%),
+      radial-gradient(60% 50% at 80% 30%, rgba(99,102,241,0.10), transparent 60%);
+    z-index: -2;
+  }
+  .hero-grid{
+    position: absolute; inset:0; z-index:-1;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0.95), transparent 75%);
+            mask-image: radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0.95), transparent 75%);
+  }
+
+  .hero-inner{
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (max-width: 1000px){
+    .hero-inner{ grid-template-columns: 1fr; gap: 40px }
+  }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap: 10px;
+    padding: 6px 10px 6px 8px;
+    border-radius: 999px;
+    background: rgba(59,130,246,0.08);
+    box-shadow: inset 0 0 0 1px rgba(59,130,246,0.25);
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: #93c5fd;
+  }
+  .eyebrow .pulse{
+    width: 8px; height: 8px; border-radius:50%; background:#3b82f6;
+    box-shadow: 0 0 0 0 rgba(59,130,246,0.55);
+    animation: pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%   { box-shadow: 0 0 0 0 rgba(59,130,246,0.6) }
+    70%  { box-shadow: 0 0 0 8px rgba(59,130,246,0) }
+    100% { box-shadow: 0 0 0 0 rgba(59,130,246,0) }
+  }
+
+  h1.headline{
+    margin: 22px 0 18px;
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 1.02; letter-spacing: -0.035em; font-weight: 700;
+    color: #fff;
+    text-wrap: balance;
+  }
+  h1.headline .accent{
+    background: linear-gradient(180deg, #fff 0%, #9ec5fe 70%, #3b82f6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-style: italic; font-weight: 600;
+  }
+  .lead{
+    font-size: clamp(16px, 1.5vw, 19px);
+    color: var(--ink-2); max-width: 520px;
+    text-wrap: pretty;
+  }
+  .hero-ctas{ display:flex; gap: 12px; margin-top: 28px; flex-wrap: wrap }
+  .hero-meta{
+    margin-top: 26px;
+    display:flex; flex-wrap:wrap; gap: 22px 28px;
+    color: var(--ink-3); font-size: 13px;
+  }
+  .hero-meta b{ color: var(--ink); font-weight: 600 }
+  .hero-meta .sep{ color: var(--ink-4) }
+
+  /* ───── radar visualization ───── */
+  .radar-wrap{
+    position: relative;
+    aspect-ratio: 1 / 1;
+    max-width: 580px;
+    margin-left: auto;
+    width: 100%;
+  }
+  @media (max-width: 1000px){
+    .radar-wrap{ margin: 0 auto }
+  }
+  .radar{
+    position:absolute; inset:0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(59,130,246,0.18), transparent 65%);
+  }
+  .radar svg{ position:absolute; inset:0; width: 100%; height: 100%; overflow: visible }
+  .radar .ring{ fill:none; stroke: rgba(255,255,255,0.08); stroke-width: 1 }
+  .radar .ring-strong{ stroke: rgba(255,255,255,0.14) }
+  .radar .crosshair{ stroke: rgba(255,255,255,0.06); stroke-width: 1 }
+  .radar .blip{ fill: var(--blue); filter: drop-shadow(0 0 6px rgba(59,130,246,0.9)) }
+
+  /* sweeping beam — full-circle pseudo so the conic wedge fills the radar
+     properly. Rotating the whole pseudo rotates the wedge around center. */
+  .beam{
+    position:absolute; inset: 0;
+    border-radius:50%;
+    overflow:hidden;
+    -webkit-mask-image: radial-gradient(circle, #000 70%, transparent 100%);
+            mask-image: radial-gradient(circle, #000 70%, transparent 100%);
+    pointer-events:none;
+  }
+  .beam::before{
+    content:"";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      rgba(59,130,246,0.55) 0deg,
+      rgba(59,130,246,0.18) 14deg,
+      rgba(59,130,246,0.05) 32deg,
+      transparent 70deg 360deg
+    );
+    animation: sweep 5s linear infinite;
+  }
+  @keyframes sweep{
+    from{ transform: rotate(0deg) }
+    to  { transform: rotate(360deg) }
+  }
+
+  /* center mark (logo card) */
+  .radar-center{
+    position:absolute; inset:0;
+    display:grid; place-items:center;
+    pointer-events:none;
+  }
+  .center-card{
+    width: 96px; height: 96px;
+    border-radius: 22px;
+    background: #fff;
+    display:grid; place-items:center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.5), 0 30px 80px -10px rgba(59,130,246,0.35);
+    position: relative;
+  }
+  .center-card svg{ width: 52px; height: 52px; color: #030711 }
+  .center-word{
+    margin-top: 16px;
+    font-weight: 800; font-size: 22px; letter-spacing: -0.02em;
+  }
+  .center-word em{ font-style: normal; color: var(--blue) }
+
+  /* detection badges floating around the radar */
+  .det{
+    position:absolute;
+    transform: translate(-50%,-50%);
+    pointer-events:none;
+    /* DEFAULT: visible. JS adds .det-pending briefly to fade in.
+       If JS or CSS animation timeline breaks, badges remain visible. */
+    opacity: 1;
+    transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  .det.det-pending{
+    opacity: 0;
+    transform: translate(-50%, -42%) scale(0.92);
+  }
+  .det .pin{
+    width: 10px; height: 10px; border-radius:50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.12), 0 0 16px rgba(59,130,246,0.9);
+    margin: 0 auto 8px;
+  }
+  .det .pin-line{
+    width: 1px; height: 26px; background: linear-gradient(180deg, rgba(59,130,246,0.6), rgba(59,130,246,0));
+    margin: 0 auto 6px;
+  }
+  .det .chip{
+    background: #0a1733;
+    border: 1px solid rgba(59,130,246,0.35);
+    border-radius: 8px;
+    padding: 8px 10px 9px;
+    min-width: 132px;
+    text-align:left;
+    box-shadow: 0 12px 30px -8px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(59,130,246,0.08);
+  }
+  .det .chip .label{
+    display:block;
+    font-family: var(--mono);
+    font-size: 8.5px; font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #93c5fd; opacity: 0.85;
+    margin-bottom: 2px;
+  }
+  .det .chip .value{
+    font-family: var(--mono);
+    font-size: 11px; font-weight: 700;
+    color: #fff; letter-spacing: 0.04em;
+  }
+  /* (entrance handled by CSS transition on .det — see above) */
+
+  /* tribunais ticker under hero */
+  .ticker{
+    margin-top: 80px;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    padding: 22px 0;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .ticker-row{
+    display:flex; gap: 56px; width: max-content;
+    animation: tk 28s linear infinite;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 600;
+    align-items: center;
+  }
+  .ticker-row span{ white-space: nowrap; display:inline-flex; align-items:center; gap:10px }
+  .ticker-row span::before{
+    content:""; width:6px; height:6px; border-radius:50%; background: var(--blue);
+    opacity: 0.6;
+  }
+  @keyframes tk{ to{ transform: translateX(-50%) } }
+
+  /* ───────────────── sections ───────────────── */
+  section{ position: relative }
+  .section-pad{ padding: 130px 0 }
+  .section-head{ max-width: 760px; margin-bottom: 60px }
+  .kicker{
+    font-family: var(--mono);
+    font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 18px;
+  }
+  h2.s-title{
+    margin: 0 0 18px;
+    font-size: clamp(32px, 4vw, 50px);
+    line-height: 1.04; letter-spacing: -0.03em; font-weight: 700;
+    text-wrap: balance;
+  }
+  h2.s-title em{ font-style: italic; font-weight:600; color: var(--ink-2) }
+  .s-lede{ font-size: 17px; color: var(--ink-3); max-width: 620px }
+
+  /* features grid */
+  .features{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px }
+  @media (max-width: 1000px){ .features{ grid-template-columns: 1fr; gap: 14px } }
+
+  .f-card{
+    position: relative;
+    padding: 30px 26px 28px;
+    border-radius: var(--r-lg);
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .f-card:hover{
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgba(59,130,246,0.35), 0 30px 60px -30px rgba(59,130,246,0.4);
+  }
+  .f-card .icon{
+    width: 44px; height: 44px; border-radius: 12px;
+    display:grid; place-items:center;
+    background: rgba(59,130,246,0.10);
+    box-shadow: inset 0 0 0 1px rgba(59,130,246,0.25);
+    color: var(--blue);
+    margin-bottom: 22px;
+  }
+  .f-card .icon svg{ width: 22px; height: 22px }
+  .f-card h3{
+    font-size: 22px; letter-spacing: -0.02em; font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .f-card p{ color: var(--ink-3); font-size: 14.5px; line-height: 1.55; margin: 0 0 22px }
+  .f-card .tag{
+    display:inline-flex; gap: 8px; align-items:center;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em;
+    text-transform: uppercase; font-weight: 700;
+    color: var(--ink-3);
+  }
+  .f-card .tag::before{
+    content:""; width:6px; height:6px; border-radius:50%;
+    background: var(--blue); box-shadow: 0 0 8px var(--blue);
+  }
+
+  /* feature card mini visuals */
+  .mini{
+    margin-top: 18px;
+    height: 110px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.02);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    position: relative; overflow: hidden;
+  }
+  .mini-1 svg{ position:absolute; inset:0; width:100%; height:100% }
+  .mini-2{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px;
+  }
+  .mini-2 .b{
+    border-radius: 6px; background: rgba(59,130,246,0.12);
+    box-shadow: inset 0 0 0 1px rgba(59,130,246,0.25);
+    padding: 6px 8px;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color:#93c5fd;
+  }
+  .mini-3{ display:flex; align-items:center; justify-content:center }
+  .mini-3 code{
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+    padding: 8px 12px; border-radius: 8px;
+    background: rgba(0,0,0,0.4); box-shadow: inset 0 0 0 1px var(--line-2);
+    white-space: pre;
+  }
+
+  /* ───── how-it-works rail ───── */
+  .rail{
+    display:grid; grid-template-columns: 1.05fr 1.2fr; gap: 60px; align-items:center;
+  }
+  @media (max-width: 1000px){ .rail{ grid-template-columns: 1fr; gap: 40px } }
+  .steps{ display:flex; flex-direction: column; gap: 8px }
+  .step{
+    padding: 22px 22px 24px;
+    border-radius: var(--r-md);
+    background: rgba(255,255,255,0.02);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    display:grid; grid-template-columns: 36px 1fr; gap: 18px;
+    transition: background .2s, box-shadow .2s;
+  }
+  .step:hover{ background: rgba(59,130,246,0.04); box-shadow: inset 0 0 0 1px rgba(59,130,246,0.25) }
+  .step .num{
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    color: var(--blue);
+    height: 28px; width: 28px; border-radius: 50%;
+    background: rgba(59,130,246,0.12);
+    box-shadow: inset 0 0 0 1px rgba(59,130,246,0.4);
+    display:grid; place-items:center;
+  }
+  .step h4{ margin: 4px 0 6px; font-size: 18px; letter-spacing:-0.01em; font-weight: 700 }
+  .step p{ margin: 0; color: var(--ink-3); font-size: 14px }
+
+  /* dashboard mock */
+  .mock{
+    position: relative;
+    border-radius: 20px;
+    background: #f8f8f6;
+    color: #111827;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.08),
+      0 60px 120px -40px rgba(0,0,0,0.7),
+      0 0 60px -20px rgba(59,130,246,0.35);
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .mock .mtop{
+    height: 42px; display:flex; align-items:center; gap: 14px;
+    padding: 0 14px; border-bottom: 1px solid #eceae3;
+  }
+  .mlogo{
+    display:flex; align-items:center; gap:7px; font-weight: 800; letter-spacing: -0.02em;
+    font-size: 13px;
+  }
+  .mlogo .dot{
+    width: 18px; height: 18px; border-radius: 5px; background: #0b0e16;
+    display:grid; place-items:center;
+  }
+  .mlogo .dot svg{ width: 11px; height: 11px; color: #fff }
+  .mtop .navp{ display:flex; gap: 14px; font-size: 11.5px; color:#52525b; font-weight: 600 }
+  .mtop .navp .on{ color:#0b0e16; position:relative }
+  .mtop .navp .on::after{
+    content:""; position:absolute; left:0; right:0; bottom:-13px; height:2px; background:#0b0e16; border-radius: 2px;
+  }
+  .mtop .search{
+    flex: 1; height: 28px; border-radius: 8px;
+    background:#fff; box-shadow: inset 0 0 0 1px #e7e3d8;
+    display:flex; align-items:center; padding: 0 10px; gap:7px;
+    color:#7a7466; font-size: 11px;
+  }
+  .mtop .search svg{ width:12px; height:12px }
+  .mtop .av{ width: 22px; height: 22px; border-radius:50%; background:#0b0e16; color:#fff;
+    display:grid; place-items:center; font-size: 10px; font-weight: 800 }
+
+  .mbody{ padding: 20px 22px 22px }
+  .mhello{ font-family: var(--mono); font-size: 10.5px; color: #9b9588; letter-spacing: 0.18em; }
+  .mtitle{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 4px }
+  .msub{ font-size: 12px; color: #6b675c; margin-bottom: 16px }
+
+  .mstats{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px }
+  .mstat{ padding: 10px 12px; border-radius: 12px; background:#fff; box-shadow: inset 0 0 0 1px #ece8db }
+  .mstat .lab{ display:flex; align-items:center; gap:6px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6b675c }
+  .mstat .lab svg{ width: 11px; height: 11px }
+  .mstat .val{ font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -0.01em }
+  .mstat.red .val{ color:#dc2626 }
+  .mstat .hint{ font-size: 10px; color: #807a6a }
+
+  .msync{
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #eef4ff;
+    box-shadow: inset 0 0 0 1px #c9dafc;
+    padding: 10px 12px;
+    font-size: 11px; color:#1f3b6f;
+    display:flex; align-items:center; gap:8px;
+  }
+  .msync .dot2{ width:8px; height:8px; background: var(--blue); border-radius:50%;
+    box-shadow: 0 0 0 0 rgba(59,130,246,0.6); animation: pulse 1.8s ease-out infinite }
+
+  .mcard{ border-radius: 14px; background:#fff; box-shadow: inset 0 0 0 1px #ece8db; padding: 14px; margin-top: 10px }
+  .mcard h5{ margin: 0 0 2px; font-size: 13px; letter-spacing: -0.01em }
+  .mcard .meta{ font-size: 11px; color: #6b675c }
+  .mcard .row{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .mpill{ font-size: 9.5px; font-weight: 800; padding: 4px 8px; border-radius: 6px;
+    background: #ecfdf5; color:#047857; letter-spacing: 0.06em }
+  .mbtn{ font-size: 10.5px; font-weight: 800; padding: 6px 12px; border-radius: 8px;
+    background: #0b0e16; color: #fff }
+
+  /* ─── stats ─── */
+  .stat-strip{
+    display:grid; grid-template-columns: repeat(4,1fr); gap: 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 1000px){ .stat-strip{ grid-template-columns: repeat(2,1fr) } }
+  .stat-cell{
+    padding: 36px 28px;
+    border-right: 1px solid var(--line);
+  }
+  .stat-cell:last-child{ border-right: 0 }
+  @media (max-width: 1000px){
+    .stat-cell:nth-child(2){ border-right: 0 }
+    .stat-cell:nth-child(1), .stat-cell:nth-child(2){ border-bottom: 1px solid var(--line) }
+  }
+  .stat-cell .num{
+    font-size: clamp(38px, 5vw, 56px); font-weight: 700; letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .stat-cell .num span{
+    background: linear-gradient(180deg, #fff, #93c5fd);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat-cell .lab{
+    margin-top: 10px;
+    color: var(--ink-3); font-size: 13px; text-wrap: pretty;
+  }
+
+  /* ─── pricing ─── */
+  .pricing-wrap{
+    background: #f7f5ef;
+    color: #0b0e16;
+    border-radius: 28px;
+    margin: 0 28px;
+    padding: 100px 0;
+    position: relative; overflow: hidden;
+  }
+  .pricing-wrap::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(circle, rgba(0,0,0,0.05) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.85), transparent 70%);
+            mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.85), transparent 70%);
+    pointer-events:none;
+  }
+  .pricing-wrap .container{ position: relative }
+  .pricing-wrap .kicker{ color: #1d4ed8 }
+  .pricing-wrap h2.s-title{ color: #0b0e16 }
+  .pricing-wrap h2.s-title em{ color: #4a5468 }
+  .pricing-wrap .s-lede{ color: #4f5567 }
+
+  .plans{ display:grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 60px }
+  @media (max-width: 1000px){ .plans{ grid-template-columns: 1fr } }
+  .plan{
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 32px 28px 28px;
+    box-shadow: inset 0 0 0 1px #eae6d8;
+    position: relative;
+    display:flex; flex-direction: column;
+  }
+  .plan.featured{
+    background: #0b0e16; color: #fff;
+    box-shadow: 0 0 0 1px #0b0e16, 0 40px 80px -30px rgba(0,0,0,0.35);
+    transform: translateY(-12px);
+  }
+  .plan .ribbon{
+    position:absolute; top: -12px; right: 24px;
+    background: var(--blue); color: #fff;
+    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 6px;
+    box-shadow: 0 10px 30px -8px rgba(59,130,246,0.6);
+  }
+  .plan h4{ margin: 0; font-size: 16px; letter-spacing: -0.01em; font-weight: 700 }
+  .plan .desc{ margin-top: 4px; font-size: 13px; color: #6b675c }
+  .plan.featured .desc{ color: #a8b0c2 }
+
+  .price{ margin: 22px 0 4px; display:flex; align-items:baseline; gap: 6px }
+  .price .v{ font-size: 48px; font-weight: 700; letter-spacing: -0.04em; line-height:1 }
+  .price .u{ font-size: 13px; color:#6b675c; font-weight: 600 }
+  .plan.featured .price .u{ color:#a8b0c2 }
+  .price small{ font-size: 12px; color: #6b675c; margin-left: 8px }
+
+  .plan ul{ list-style: none; padding: 0; margin: 26px 0 24px; display:flex; flex-direction:column; gap: 12px }
+  .plan li{ font-size: 13.5px; color: #2a2e38; display:flex; gap: 10px; align-items: flex-start }
+  .plan.featured li{ color: #d8def0 }
+  .plan li svg{ width: 16px; height: 16px; color: var(--blue); flex: 0 0 16px; margin-top: 2px }
+  .plan .cta{ margin-top: auto }
+  .plan .pbtn{
+    width: 100%; height: 46px; border-radius: 12px;
+    background: #0b0e16; color: #fff;
+    border: 0; cursor: pointer; font: 700 13.5px var(--sans);
+    transition: background .2s;
+  }
+  .plan .pbtn:hover{ background:#1a2030 }
+  .plan.featured .pbtn{ background: var(--blue) }
+  .plan.featured .pbtn:hover{ background:#5896f8 }
+  .plan.basic .pbtn{ background: transparent; color: #0b0e16; box-shadow: inset 0 0 0 1px #d2cdbb }
+  .plan.basic .pbtn:hover{ background: #f0ecdf }
+
+  /* ─── FAQ ─── */
+  .faq{
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .faq-item{
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line-2);
+    display:grid; grid-template-columns: 1fr auto; gap: 24px;
+    cursor: pointer;
+  }
+  .faq-item:last-child{ border-bottom: 0 }
+  .faq-item h4{
+    margin: 0; font-size: 18px; letter-spacing: -0.01em; font-weight: 600;
+    color: var(--ink);
+  }
+  .faq-item .ans{
+    grid-column: 1 / -1;
+    color: var(--ink-3); font-size: 14.5px;
+    max-height: 0; overflow: hidden;
+    transition: max-height .35s ease, margin .25s ease;
+  }
+  .faq-item.open .ans{ max-height: 220px; margin-top: 12px }
+  .faq-item .toggle{
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 0 0 1px var(--line);
+    display:grid; place-items:center;
+    transition: transform .25s;
+    color: var(--ink-2);
+  }
+  .faq-item.open .toggle{ transform: rotate(45deg); background: rgba(59,130,246,0.15); color: var(--blue) }
+
+  /* ─── CTA card ─── */
+  .endcta{
+    margin: 0 0 120px;
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 80% at 50% 0%, rgba(59,130,246,0.25), transparent 60%),
+      linear-gradient(180deg, #08122a, #050a17);
+    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 80px 28px;
+    text-align: center;
+  }
+  .endcta::before{
+    content:""; position:absolute; inset:0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.95), transparent 70%);
+            mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.95), transparent 70%);
+    pointer-events:none;
+  }
+  .endcta h2{
+    margin: 0 0 14px;
+    font-size: clamp(32px, 4.5vw, 52px); letter-spacing: -0.03em; line-height: 1.05;
+  }
+  .endcta p{ color: var(--ink-3); font-size: 17px; max-width: 560px; margin: 0 auto 28px }
+  .endcta .actions{ display:inline-flex; gap: 12px; flex-wrap:wrap; justify-content:center }
+
+  /* ─── footer ─── */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 60px 0 50px;
+  }
+  .foot-grid{
+    display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px;
+  }
+  @media (max-width: 1000px){ .foot-grid{ grid-template-columns: 1fr 1fr; gap: 32px } }
+  .foot-grid h6{
+    margin: 0 0 16px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--ink-3); font-weight: 700;
+  }
+  .foot-grid ul{ list-style: none; padding: 0; margin: 0; display:flex; flex-direction: column; gap: 10px }
+  .foot-grid a{ color: var(--ink-2); font-size: 14px }
+  .foot-grid a:hover{ color: #fff }
+  .foot-bottom{
+    margin-top: 50px; padding-top: 26px;
+    border-top: 1px solid var(--line-2);
+    display:flex; justify-content: space-between; align-items: center;
+    color: var(--ink-3); font-size: 12.5px;
+  }
+  .foot-bottom .right{ display:flex; gap: 18px }
+
+  /* utility: fade-up on scroll */
+  .reveal{ opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease }
+  .reveal.in{ opacity:1; transform: none }
+
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<nav class="top" id="topnav" data-screen-label="01 Landing">
+  <div class="container nav-row">
+    <a href="#top" class="brand" aria-label="JusRadar">
+      <span class="logo-mark" aria-hidden="true">
+        <!-- mini clock-radar icon matching the login -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </span>
+      <span class="brand-word">Jus<em>Radar</em></span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Funcionalidades</a>
+      <a href="#how">Como funciona</a>
+      <a href="#pricing">Preços</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a href="/login" target="_top" class="btn btn-ghost">Entrar</a>
+      <a href="/signup" target="_top" class="btn btn-primary">Criar conta</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<header class="hero" id="top">
+  <div class="hero-grid" aria-hidden="true"></div>
+
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="pulse"></span> Monitoramento em tempo real</span>
+      <h1 class="headline">
+        Toda movimentação<br>
+        processual,<br>
+        <span class="accent">no seu radar.</span>
+      </h1>
+      <p class="lead">
+        O JusRadar varre os tribunais brasileiros 24 horas por dia, detecta novas movimentações e te avisa antes do prazo virar urgência.
+      </p>
+      <div class="hero-ctas">
+        <a href="/signup" target="_top" class="btn btn-primary btn-lg">
+          Começar grátis
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <a href="#how" class="btn btn-outline btn-lg">Ver como funciona</a>
+      </div>
+      <div class="hero-meta">
+        <span><b>57 mil+</b> processos rastreados</span>
+        <span class="sep">·</span>
+        <span><b>92</b> tribunais conectados</span>
+        <span class="sep">·</span>
+        <span>OAB / CPF / CNJ</span>
+      </div>
+    </div>
+
+    <!-- ─── radar visualization ─── -->
+    <div class="radar-wrap" aria-hidden="true">
+      <div class="radar">
+        <svg viewBox="0 0 600 600">
+          <!-- rings -->
+          <circle class="ring ring-strong" cx="300" cy="300" r="80"/>
+          <circle class="ring" cx="300" cy="300" r="140"/>
+          <circle class="ring" cx="300" cy="300" r="200"/>
+          <circle class="ring ring-strong" cx="300" cy="300" r="260"/>
+          <!-- crosshair -->
+          <line class="crosshair" x1="0" y1="300" x2="600" y2="300"/>
+          <line class="crosshair" x1="300" y1="0" x2="300" y2="600"/>
+          <line class="crosshair" x1="60" y1="60" x2="540" y2="540"/>
+          <line class="crosshair" x1="540" y1="60" x2="60" y2="540"/>
+          <!-- static blips -->
+          <circle class="blip" cx="430" cy="195" r="3"/>
+          <circle class="blip" cx="172" cy="370" r="2.5"/>
+          <circle class="blip" cx="380" cy="430" r="3"/>
+          <circle class="blip" cx="218" cy="200" r="2.5"/>
+        </svg>
+        <div class="beam"></div>
+      </div>
+
+      <div class="radar-center">
+        <div style="display:flex; flex-direction:column; align-items:center">
+          <div class="center-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </div>
+          <div class="center-word">Jus<em>Radar</em></div>
+        </div>
+      </div>
+
+      <!-- detection badges -->
+      <div class="det det-1" style="left:78%; top:30%;">
+        <div class="chip">
+          <span class="label">DETECÇÃO</span>
+          <span class="value">DESPEJO</span>
+        </div>
+        <div class="pin-line"></div>
+        <div class="pin"></div>
+      </div>
+      <div class="det det-2" style="left:22%; top:62%;">
+        <div class="chip">
+          <span class="label">DETECÇÃO</span>
+          <span class="value">TUTELA DE URGÊNCIA</span>
+        </div>
+        <div class="pin-line"></div>
+        <div class="pin"></div>
+      </div>
+      <div class="det det-3" style="left:64%; top:80%;">
+        <div class="chip">
+          <span class="label">DETECÇÃO</span>
+          <span class="value">DANOS MORAIS</span>
+        </div>
+        <div class="pin-line"></div>
+        <div class="pin"></div>
+      </div>
+      <div class="det det-4" style="left:15%; top:24%;">
+        <div class="chip">
+          <span class="label">DETECÇÃO</span>
+          <span class="value">RECURSO ESPECIAL</span>
+        </div>
+        <div class="pin-line"></div>
+        <div class="pin"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ticker -->
+  <div class="ticker container" style="max-width: none; padding: 0; margin-top: 90px;" aria-hidden="true">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 22px 28px; border-top:1px solid var(--line-2); border-bottom:1px solid var(--line-2); overflow:hidden;">
+      <div class="ticker-row">
+        <span>TJRJ</span><span>TJSP</span><span>STJ</span><span>STF</span><span>TJMG</span><span>TJBA</span><span>TST</span><span>TJRS</span><span>TJPR</span><span>TJSC</span><span>TJDFT</span><span>TJGO</span>
+        <span>TJRJ</span><span>TJSP</span><span>STJ</span><span>STF</span><span>TJMG</span><span>TJBA</span><span>TST</span><span>TJRS</span><span>TJPR</span><span>TJSC</span><span>TJDFT</span><span>TJGO</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════ FEATURES ════════════════════ -->
+<section id="features" class="section-pad" data-screen-label="02 Funcionalidades">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Funcionalidades</div>
+      <h2 class="s-title">Inteligência processual <em>com a pressa que o direito exige.</em></h2>
+      <p class="s-lede">Três motores trabalhando juntos para você nunca perder um prazo, uma intimação ou uma oportunidade de movimentar uma ação.</p>
+    </div>
+
+    <div class="features">
+      <div class="f-card reveal">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.07 4.93A10 10 0 0 1 22 12"/><path d="M15.54 8.46A5 5 0 0 1 17 12"/><circle cx="12" cy="12" r="2"/><path d="M8.46 15.54A5 5 0 0 1 7 12"/><path d="M4.93 19.07A10 10 0 0 1 2 12"/></svg>
+        </div>
+        <h3>Monitoramento 24/7</h3>
+        <p>Varredura contínua em todos os tribunais conectados. Detecta intimações, despachos e novas distribuições assim que aparecem.</p>
+        <div class="mini mini-1">
+          <svg viewBox="0 0 280 110" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="lg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,80 L20,72 L40,75 L60,55 L80,60 L100,40 L120,48 L140,30 L160,38 L180,22 L200,28 L220,18 L240,24 L260,12 L280,16 L280,110 L0,110Z" fill="url(#lg)"/>
+            <path d="M0,80 L20,72 L40,75 L60,55 L80,60 L100,40 L120,48 L140,30 L160,38 L180,22 L200,28 L220,18 L240,24 L260,12 L280,16" stroke="#3b82f6" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <span class="tag">Atualização contínua</span>
+      </div>
+
+      <div class="f-card reveal">
+        <div class="icon" style="background: rgba(56,189,248,0.12); box-shadow: inset 0 0 0 1px rgba(56,189,248,0.3); color:#38bdf8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h3>Inteligência geográfica</h3>
+        <p>Mapa de calor exclusivo das suas ações por comarca. Visualize onde sua banca tem maior volume, prazos e exposição.</p>
+        <div class="mini mini-2">
+          <div class="b">RJ · 24</div>
+          <div class="b" style="background:rgba(56,189,248,0.18); box-shadow: inset 0 0 0 1px rgba(56,189,248,0.4); color:#7dd3fc">SP · 18</div>
+          <div class="b" style="opacity:.7">MG · 9</div>
+          <div class="b" style="opacity:.55">BA · 4</div>
+          <div class="b" style="opacity:.45">RS · 2</div>
+          <div class="b" style="opacity:.35">PR · 2</div>
+        </div>
+        <span class="tag">Heatmap por comarca</span>
+      </div>
+
+      <div class="f-card reveal">
+        <div class="icon" style="background: rgba(99,102,241,0.12); box-shadow: inset 0 0 0 1px rgba(99,102,241,0.3); color:#818cf8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+        </div>
+        <h3>Integração via API</h3>
+        <p>Conecte os dados do JusRadar ao seu software de gestão de escritório. Webhooks, REST e exportação CNJ-compatível.</p>
+        <div class="mini mini-3">
+          <code>POST /v1/alerts/subscribe<br>{"oab":"RJ183970"}</code>
+        </div>
+        <span class="tag">REST · Webhooks · CSV</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ STATS STRIP ════════════════════ -->
+<section data-screen-label="03 Números" style="padding: 0 0 60px">
+  <div class="container">
+    <div class="stat-strip reveal">
+      <div class="stat-cell">
+        <div class="num"><span>57k+</span></div>
+        <div class="lab">Processos rastreados ativamente em produção</div>
+      </div>
+      <div class="stat-cell">
+        <div class="num"><span>92</span></div>
+        <div class="lab">Tribunais brasileiros conectados (e contando)</div>
+      </div>
+      <div class="stat-cell">
+        <div class="num"><span>3.2s</span></div>
+        <div class="lab">Latência média entre publicação e alerta no painel</div>
+      </div>
+      <div class="stat-cell">
+        <div class="num"><span>99.9%</span></div>
+        <div class="lab">Disponibilidade do serviço nos últimos 12 meses</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ HOW IT WORKS + DASHBOARD MOCK ════════════════════ -->
+<section id="how" class="section-pad" data-screen-label="04 Como funciona">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Como funciona</div>
+      <h2 class="s-title">Da OAB ao alerta, <em>em três passos.</em></h2>
+      <p class="s-lede">Configure uma vez, deixe o radar girando. Você só recebe notificação quando alguma coisa realmente acontece.</p>
+    </div>
+
+    <div class="rail">
+      <div class="steps">
+        <div class="step reveal">
+          <div class="num">1</div>
+          <div>
+            <h4>Conecte uma fonte</h4>
+            <p>OAB, CPF/CNPJ ou um número CNJ específico. O JusRadar descobre todos os processos vinculados em minutos.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="num">2</div>
+          <div>
+            <h4>Defina os alvos</h4>
+            <p>Escolha quais tribunais monitorar, classifique processos por matéria e crie filtros de urgência personalizados.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="num">3</div>
+          <div>
+            <h4>Receba os alertas</h4>
+            <p>Notificações por e-mail, push e webhook quando um prazo entra na zona crítica ou uma nova movimentação aparece.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- dashboard mockup -->
+      <div class="mock reveal" aria-hidden="true">
+        <div class="mtop">
+          <div class="mlogo">
+            <span class="dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            JusRadar
+          </div>
+          <div class="navp"><span class="on">Painel</span><span>Alvos</span><span>Configurações</span></div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            Buscar processos, partes, tribunais…
+          </div>
+          <div class="av">LM</div>
+        </div>
+        <div class="mbody">
+          <div class="mhello">PAINEL</div>
+          <div class="mtitle">Bom dia, Lucas.</div>
+          <div class="msub">Monitorando 57 processos a partir de 1 fonte de descoberta (OAB/CPF).</div>
+
+          <div class="mstats">
+            <div class="mstat">
+              <div class="lab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Processos
+              </div>
+              <div class="val">57</div>
+              <div class="hint">via 1 fonte</div>
+            </div>
+            <div class="mstat">
+              <div class="lab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+                Novas (24h)
+              </div>
+              <div class="val">12</div>
+              <div class="hint">+3 vs ontem</div>
+            </div>
+            <div class="mstat red">
+              <div class="lab" style="color:#dc2626">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                Urgentes
+              </div>
+              <div class="val">2</div>
+              <div class="hint">prazos &lt; 48h</div>
+            </div>
+            <div class="mstat">
+              <div class="lab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+                Tribunais
+              </div>
+              <div class="val">1/1</div>
+              <div class="hint">ativos</div>
+            </div>
+          </div>
+
+          <div class="msync">
+            <span class="dot2"></span>
+            Sincronização em andamento — verificando alvos e atualizando processos.
+          </div>
+
+          <div class="mcard">
+            <div class="row">
+              <div>
+                <h5>Lucas Monteiro</h5>
+                <div class="meta">OAB: RJ 183.970 · <span style="color:#047857;font-weight:700">DESCOBERTA CONCLUÍDA</span></div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center">
+                <span class="mpill">54 alvos</span>
+                <span class="mbtn">SYNC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ PRICING ════════════════════ -->
+<section id="pricing" data-screen-label="05 Preços" style="padding: 60px 0 60px">
+  <div class="pricing-wrap">
+    <div class="container">
+      <div class="section-head reveal" style="margin-bottom: 0">
+        <div class="kicker">Preços</div>
+        <h2 class="s-title">Escolha o radar <em>do tamanho da sua banca.</em></h2>
+        <p class="s-lede">Todos os planos incluem monitoramento em tempo real e alertas ilimitados. Cancele quando quiser, sem fidelidade.</p>
+      </div>
+
+      <div class="plans">
+        <div class="plan basic reveal">
+          <h4>Solo</h4>
+          <div class="desc">Para advogados autônomos começando.</div>
+          <div class="price">
+            <span class="v">R$ 49</span>
+            <span class="u">/mês</span>
+          </div>
+          <small style="color:#807a6a">cobrado mensalmente</small>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Até 50 processos monitorados</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 1 fonte de descoberta (OAB/CPF)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Alertas por e-mail</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Suporte por chat</li>
+          </ul>
+          <div class="cta"><button class="pbtn">Começar grátis</button></div>
+        </div>
+
+        <div class="plan featured reveal">
+          <div class="ribbon">Mais popular</div>
+          <h4>Banca</h4>
+          <div class="desc">Para escritórios em crescimento.</div>
+          <div class="price">
+            <span class="v">R$ 189</span>
+            <span class="u">/mês</span>
+          </div>
+          <small style="color:#a8b0c2">cobrado mensalmente</small>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Até 500 processos monitorados</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 5 fontes de descoberta</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Alertas por e-mail, push e SMS</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Inteligência geográfica</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Equipe com 5 usuários</li>
+          </ul>
+          <div class="cta"><button class="pbtn">Iniciar trial de 14 dias</button></div>
+        </div>
+
+        <div class="plan reveal">
+          <h4>Enterprise</h4>
+          <div class="desc">Para departamentos jurídicos e bancas grandes.</div>
+          <div class="price">
+            <span class="v">Sob</span>
+            <span class="u">consulta</span>
+          </div>
+          <small style="color:#807a6a">contrato anual</small>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Processos ilimitados</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> API REST + webhooks</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SSO, SCIM e auditoria</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SLA 99.95% com suporte dedicado</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Onboarding com CSM</li>
+          </ul>
+          <div class="cta"><button class="pbtn">Falar com vendas</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ FAQ ════════════════════ -->
+<section id="faq" class="section-pad" data-screen-label="06 FAQ" style="padding-bottom: 80px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Perguntas frequentes</div>
+      <h2 class="s-title">Tudo que você precisa saber <em>antes de ligar o radar.</em></h2>
+    </div>
+
+    <div class="faq reveal">
+      <div class="faq-item">
+        <h4>De onde vêm os dados dos processos?</h4>
+        <div class="toggle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </div>
+        <div class="ans">Consumimos diretamente as APIs públicas dos tribunais (TJs, TRFs, TST, STJ, STF) e o sistema PJe quando disponível. Quando não há API pública, usamos consultas oficiais respeitando rate-limit e termos de uso.</div>
+      </div>
+
+      <div class="faq-item">
+        <h4>Quanto tempo leva entre a publicação e o alerta?</h4>
+        <div class="toggle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </div>
+        <div class="ans">A latência média é de 3,2 segundos entre a movimentação aparecer no sistema do tribunal e o alerta chegar no seu painel. Em tribunais com push (PJe Conecta), conseguimos quase tempo real.</div>
+      </div>
+
+      <div class="faq-item">
+        <h4>Preciso instalar alguma coisa no meu computador?</h4>
+        <div class="toggle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </div>
+        <div class="ans">Não. O JusRadar é 100% web e funciona em qualquer navegador moderno. Também temos app nativo para iOS e Android para receber push de urgências.</div>
+      </div>
+
+      <div class="faq-item">
+        <h4>Como funciona o trial de 14 dias?</h4>
+        <div class="toggle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </div>
+        <div class="ans">Você tem 14 dias com acesso completo ao plano Banca, sem precisar cadastrar cartão. Ao final do período, escolhe um plano ou continua no Solo gratuito com até 5 processos.</div>
+      </div>
+
+      <div class="faq-item">
+        <h4>Meus dados estão seguros?</h4>
+        <div class="toggle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </div>
+        <div class="ans">Toda a comunicação é via TLS 1.3, dados em repouso são criptografados com AES-256 e seguimos a LGPD. Você pode exportar ou excluir todos os seus dados a qualquer momento.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ END CTA ════════════════════ -->
+<section style="padding-top: 0" data-screen-label="07 CTA final">
+  <div class="container">
+    <div class="endcta reveal">
+      <h2>Ligue o radar do seu escritório <em style="font-style:italic; color:#9ec5fe">hoje.</em></h2>
+      <p>14 dias grátis no plano Banca. Sem cartão, sem fidelidade, sem onboarding doloroso.</p>
+      <div class="actions">
+        <a href="/signup" target="_top" class="btn btn-primary btn-lg">Criar conta grátis
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="btn btn-outline btn-lg">Falar com vendas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ FOOTER ════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" style="margin-bottom: 14px">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <span class="brand-word">Jus<em>Radar</em></span>
+        </div>
+        <p style="color:var(--ink-3); font-size: 13.5px; max-width: 320px; margin: 0">
+          Central de inteligência jurídica em tempo real para advogados e departamentos jurídicos brasileiros.
+        </p>
+      </div>
+      <div>
+        <h6>Produto</h6>
+        <ul>
+          <li><a href="#features">Funcionalidades</a></li>
+          <li><a href="#pricing">Preços</a></li>
+          <li><a href="#how">Como funciona</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h6>Empresa</h6>
+        <ul>
+          <li><a href="#">Sobre</a></li>
+          <li><a href="#">Contato</a></li>
+          <li><a href="#">Imprensa</a></li>
+          <li><a href="#">Carreiras</a></li>
+        </ul>
+      </div>
+      <div>
+        <h6>Legal</h6>
+        <ul>
+          <li><a href="#">Termos</a></li>
+          <li><a href="#">Privacidade</a></li>
+          <li><a href="#">LGPD</a></li>
+          <li><a href="#">Segurança</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 JusRadar Tecnologia Ltda · CNPJ 00.000.000/0001-00</span>
+      <span class="right">
+        <span>Feito no Rio de Janeiro</span>
+        <span>·</span>
+        <span>v2.4.0</span>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── nav scroll state
+  const nav = document.getElementById('topnav');
+  let lastScrolled = false;
+  const onScroll = () => {
+    const s = window.scrollY > 40;
+    if (s !== lastScrolled){
+      nav.classList.toggle('scrolled', s);
+      lastScrolled = s;
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ─── reveal on scroll (IntersectionObserver, no library)
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries){
+      if (e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    }
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ─── stagger detection badges as a polish-in via CSS transitions.
+  // Badges default to visible; we briefly add .det-pending then remove it
+  // so the transition runs. Robust to throttled animation timelines.
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReduced){
+    const detEls = document.querySelectorAll('.det');
+    detEls.forEach(el => el.classList.add('det-pending'));
+    // double-rAF so the browser registers the pending state before we remove it
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      detEls.forEach((el, i) => {
+        setTimeout(() => el.classList.remove('det-pending'), 350 + i * 280);
+      });
+    }));
+  }
+
+  // ─── FAQ accordions
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.addEventListener('click', () => item.classList.toggle('open'));
+  });
+  // open first FAQ by default
+  document.querySelector('.faq-item')?.classList.add('open');
+</script>
+
+</body>
+</html>

@@ -222,7 +222,8 @@
   .radar .ring{ fill:none; stroke: rgba(255,255,255,0.08); stroke-width: 1 }
   .radar .ring-strong{ stroke: rgba(255,255,255,0.14) }
   .radar .crosshair{ stroke: rgba(255,255,255,0.06); stroke-width: 1 }
-  .radar .blip{ fill: var(--blue); filter: drop-shadow(0 0 6px rgba(59,130,246,0.9)) }
+  .radar .blip{ fill: var(--blue); opacity: 0.15; transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1); }
+  .radar .blip.ping{ opacity: 1; filter: drop-shadow(0 0 6px rgba(59,130,246,0.9)); transition: none }
 
   /* sweeping beam — full-circle pseudo so the conic wedge fills the radar
      properly. Rotating the whole pseudo rotates the wedge around center. */
@@ -281,8 +282,15 @@
     pointer-events:none;
     /* DEFAULT: visible. JS adds .det-pending briefly to fade in.
        If JS or CSS animation timeline breaks, badges remain visible. */
+    opacity: 0.15;
+    filter: saturate(0) brightness(0.7);
+    transition: opacity 2s ease, transform .6s cubic-bezier(.2,.7,.2,1), filter 2s ease;
+  }
+  .det.ping{
     opacity: 1;
-    transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1);
+    filter: saturate(1) brightness(1.2);
+    transform: translate(-50%, -50%) scale(1.05);
+    transition: none;
   }
   .det.det-pending{
     opacity: 0;
@@ -1303,12 +1311,57 @@
     }));
   }
 
+  // ─── functional radar pings
+  const radarWrap = document.querySelector('.radar-wrap');
+  const blips = document.querySelectorAll('.blip');
+  const detections = document.querySelectorAll('.det');
+
+  function getAngle(x, y, cx, cy) {
+    let angle = Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90;
+    if (angle < 0) angle += 360;
+    return angle;
+  }
+
+  const blipData = Array.from(blips).map(el => {
+    const cx = parseFloat(el.getAttribute('cx'));
+    const cy = parseFloat(el.getAttribute('cy'));
+    return { el, angle: getAngle(cx, cy, 300, 300) };
+  });
+
+  const detData = Array.from(detections).map(el => {
+    // get position from style (e.g. "left:78%; top:30%;")
+    const left = parseFloat(el.style.left);
+    const top = parseFloat(el.style.top);
+    return { el, angle: getAngle(left, top, 50, 50) };
+  });
+
+  const SWEEP_DURATION = 5000; // matching CSS animation
+  const THRESHOLD = 12; // degrees to trigger ping
+
+  function updateRadar() {
+    const elapsed = Date.now() % SWEEP_DURATION;
+    const currentAngle = (elapsed / SWEEP_DURATION) * 360;
+
+    [...blipData, ...detData].forEach(data => {
+      // check if beam is passing over. we handle the 360->0 wrap.
+      let diff = currentAngle - data.angle;
+      if (diff < 0) diff += 360;
+      
+      if (diff < THRESHOLD && diff > 0) {
+        data.el.classList.add('ping');
+      } else {
+        data.el.classList.remove('ping');
+      }
+    });
+
+    requestAnimationFrame(updateRadar);
+  }
+  updateRadar();
+
   // ─── FAQ accordions
   document.querySelectorAll('.faq-item').forEach(item => {
     item.addEventListener('click', () => item.classList.toggle('open'));
   });
-  // open first FAQ by default
-  document.querySelector('.faq-item')?.classList.add('open');
 </script>
 
 </body>

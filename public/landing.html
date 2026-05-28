@@ -1310,6 +1310,7 @@
 
   // ─── functional radar pings
   const radarWrap = document.querySelector('.radar-wrap');
+  const beam = document.querySelector('.beam');
   const blips = document.querySelectorAll('.blip');
   const detections = document.querySelectorAll('.det');
 
@@ -1319,41 +1320,51 @@
     return angle;
   }
 
-  const blipData = Array.from(blips).map(el => {
-    const cx = parseFloat(el.getAttribute('cx'));
-    const cy = parseFloat(el.getAttribute('cy'));
-    return { el, angle: getAngle(cx, cy, 300, 300) };
-  });
+  const allEntities = [
+    ...Array.from(blips).map(el => ({
+      el,
+      angle: getAngle(parseFloat(el.getAttribute('cx')), parseFloat(el.getAttribute('cy')), 300, 300)
+    })),
+    ...Array.from(detections).map(el => ({
+      el,
+      angle: getAngle(parseFloat(el.style.left), parseFloat(el.style.top), 50, 50)
+    }))
+  ];
 
-  const detData = Array.from(detections).map(el => {
-    // get position from style (e.g. "left:78%; top:30%;")
-    const left = parseFloat(el.style.left);
-    const top = parseFloat(el.style.top);
-    return { el, angle: getAngle(left, top, 50, 50) };
-  });
+  const SWEEP_DURATION = 5000; // ms
+  const PING_ARC = 15; // arc length in degrees for the "ping" visible state
 
-  const SWEEP_DURATION = 5000; // matching CSS animation
-  const THRESHOLD = 12; // degrees to trigger ping
-
-  function updateRadar() {
-    const elapsed = Date.now() % SWEEP_DURATION;
+  function updateRadar(time) {
+    const elapsed = time % SWEEP_DURATION;
     const currentAngle = (elapsed / SWEEP_DURATION) * 360;
 
-    [...blipData, ...detData].forEach(data => {
-      // check if beam is passing over. we handle the 360->0 wrap.
+    // Rotate the beam
+    if (beam) {
+      beam.style.transform = `rotate(${currentAngle}deg)`;
+    }
+
+    // Check each entity for a ping
+    for (let i = 0; i < allEntities.length; i++) {
+      const data = allEntities[i];
+      // Normalize angle difference to [0, 360)
       let diff = currentAngle - data.angle;
-      if (diff < 0) diff += 360;
+      while (diff < 0) diff += 360;
+      while (diff >= 360) diff -= 360;
       
-      if (diff < THRESHOLD && diff > 0) {
+      // If the beam has just passed this point (within PING_ARC)
+      if (diff < PING_ARC) {
         data.el.classList.add('ping');
       } else {
         data.el.classList.remove('ping');
       }
-    });
+    }
 
     requestAnimationFrame(updateRadar);
   }
-  updateRadar();
+  
+  // Start the loop
+  requestAnimationFrame(updateRadar);
+
 
   // ─── FAQ accordions
   document.querySelectorAll('.faq-item').forEach(item => {

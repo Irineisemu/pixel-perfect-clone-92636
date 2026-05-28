@@ -1271,7 +1271,20 @@
 </footer>
 
 <script>
+  // ─── navigation robust handling
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (link) {
+      const href = link.getAttribute('href');
+      if (href && (href === '/login' || href === '/signup')) {
+        e.preventDefault();
+        window.top.location.href = href;
+      }
+    }
+  });
+
   // ─── nav scroll state
+
   const nav = document.getElementById('topnav');
   let lastScrolled = false;
   const onScroll = () => {

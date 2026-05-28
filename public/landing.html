@@ -1382,6 +1382,23 @@
   document.querySelectorAll('.faq-item').forEach(item => {
     item.addEventListener('click', () => item.classList.toggle('open'));
   });
+
+  // ─── Force redirection for login/signup from iframe
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (link) {
+      const href = link.getAttribute('href');
+      if (href && (href.startsWith('/login') || href.startsWith('/signup'))) {
+        e.preventDefault();
+        // Force top-level navigation
+        if (window.top) {
+          window.top.location.href = href;
+        } else {
+          window.location.href = href;
+        }
+      }
+    }
+  });
 </script>
 
 </body>

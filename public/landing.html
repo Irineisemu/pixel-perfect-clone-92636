@@ -31,7 +31,7 @@
     const link = e.target.closest('a');
     if (link) {
       const href = link.getAttribute('href');
-      if (href && (href.startsWith('/login') || href.startsWith('/signup'))) {
+      if (href && (href.includes('/login') || href.includes('/signup'))) {
         e.preventDefault();
         handleNav(href);
       }

@@ -7,6 +7,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Robust redirection for login/signup from iframe
+  function handleNav(href) {
+    console.log('Navigating to:', href);
+    try {
+      // 1. Try postMessage to parent
+      window.parent.postMessage('nav:' + href, '*');
+      
+      // 2. Try top-level location
+      if (window.top && window.top !== window) {
+        window.top.location.href = href;
+      } else {
+        window.location.href = href;
+      }
+    } catch (e) {
+      console.error('Nav failed:', e);
+      window.location.href = href;
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (link) {
+      const href = link.getAttribute('href');
+      if (href && (href.startsWith('/login') || href.startsWith('/signup'))) {
+        e.preventDefault();
+        handleNav(href);
+      }
+    }
+  }, true);
+</script>
 <style>
   /* ───────────────── tokens ───────────────── */
   :root{

@@ -247,12 +247,9 @@
       rgba(59,130,246,0.05) 32deg,
       transparent 70deg 360deg
     );
-    animation: sweep 5s linear infinite;
+    will-change: transform;
   }
-  @keyframes sweep{
-    from{ transform: rotate(0deg) }
-    to  { transform: rotate(360deg) }
-  }
+
 
   /* center mark (logo card) */
   .radar-center{

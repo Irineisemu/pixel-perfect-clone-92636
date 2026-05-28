@@ -1333,39 +1333,36 @@
     }))
   ];
 
-  const SWEEP_DURATION = 5000; // ms
-  const PING_ARC = 15; // arc length in degrees for the "ping" visible state
+  const SWEEP_DURATION = 5000;
+  const PING_ARC = 18; // degrees
 
   function updateRadar(time) {
     const elapsed = time % SWEEP_DURATION;
     const currentAngle = (elapsed / SWEEP_DURATION) * 360;
 
-    // Rotate the beam
     if (beam) {
       beam.style.transform = `rotate(${currentAngle}deg)`;
     }
 
-    // Check each entity for a ping
     for (let i = 0; i < allEntities.length; i++) {
       const data = allEntities[i];
-      // Normalize angle difference to [0, 360)
-      let diff = currentAngle - data.angle;
-      while (diff < 0) diff += 360;
-      while (diff >= 360) diff -= 360;
+      let diff = (currentAngle - data.angle + 360) % 360;
       
-      // If the beam has just passed this point (within PING_ARC)
-      if (diff < PING_ARC) {
+      const shouldPing = diff < PING_ARC;
+      if (shouldPing && !data.isPinging) {
         data.el.classList.add('ping');
-      } else {
+        data.isPinging = true;
+      } else if (!shouldPing && data.isPinging) {
         data.el.classList.remove('ping');
+        data.isPinging = false;
       }
     }
 
     requestAnimationFrame(updateRadar);
   }
   
-  // Start the loop
   requestAnimationFrame(updateRadar);
+
 
 
   // ─── FAQ accordions

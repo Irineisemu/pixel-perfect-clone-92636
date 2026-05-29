@@ -627,9 +627,11 @@
   .pricing-wrap h2.s-title em{ color: #4a5468 }
   .pricing-wrap .s-lede{ color: #4f5567 }
 
-  .plans{ display:grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 60px }
-  @media (max-width: 1000px){ .plans{ grid-template-columns: 1fr } }
+  .plans{ display:grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 60px; padding-top: 24px }
+  @media (max-width: 1000px){ .plans{ grid-template-columns: 1fr; gap: 40px } }
+  .plans > .reveal { display: flex; flex-direction: column; }
   .plan{
+    flex: 1;
     background: #ffffff;
     border-radius: 22px;
     padding: 32px 28px 28px;
@@ -642,7 +644,7 @@
   }
   .plan:hover{
     transform: translateY(-24px);
-    box-shadow: inset 0 0 0 1px #e0dcce, 0 32px 60px -28px rgba(0,0,0,0.28);
+    box-shadow: inset 0 0 0 1px #e0dcce, 0 48px 90px -30px rgba(0,0,0,0.35);
   }
   .plan.featured{
     background: #0b0e16; color: #fff;
@@ -1130,58 +1132,64 @@
       </div>
 
       <div class="plans">
-        <div class="plan basic reveal">
-          <h4>Solo</h4>
-          <div class="desc">Para advogados autônomos começando.</div>
-          <div class="price">
-            <span class="v">R$ 49</span>
-            <span class="u">/mês</span>
+        <div class="reveal">
+          <div class="plan basic">
+            <h4>Solo</h4>
+            <div class="desc">Para advogados autônomos começando.</div>
+            <div class="price">
+              <span class="v">R$ 49</span>
+              <span class="u">/mês</span>
+            </div>
+            <small style="color:#807a6a">cobrado mensalmente</small>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Até 50 processos monitorados</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 1 fonte de descoberta (OAB/CPF)</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Alertas por e-mail</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Suporte por chat</li>
+            </ul>
+            <div class="cta"><a href="/signup" target="_top" class="pbtn" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Começar grátis</a></div>
           </div>
-          <small style="color:#807a6a">cobrado mensalmente</small>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Até 50 processos monitorados</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 1 fonte de descoberta (OAB/CPF)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Alertas por e-mail</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Suporte por chat</li>
-          </ul>
-          <div class="cta"><a href="/signup" target="_top" class="pbtn" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Começar grátis</a></div>
         </div>
 
-        <div class="plan featured reveal">
-          <div class="ribbon">Mais popular</div>
-          <h4>Banca</h4>
-          <div class="desc">Para escritórios em crescimento.</div>
-          <div class="price">
-            <span class="v">R$ 189</span>
-            <span class="u">/mês</span>
+        <div class="reveal">
+          <div class="plan featured">
+            <div class="ribbon">Mais popular</div>
+            <h4>Banca</h4>
+            <div class="desc">Para escritórios em crescimento.</div>
+            <div class="price">
+              <span class="v">R$ 189</span>
+              <span class="u">/mês</span>
+            </div>
+            <small style="color:#a8b0c2">cobrado mensalmente</small>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Até 500 processos monitorados</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 5 fontes de descoberta</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Alertas por e-mail, push e SMS</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Inteligência geográfica</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Equipe com 5 usuários</li>
+            </ul>
+            <div class="cta"><a href="/signup" target="_top" class="pbtn" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Iniciar trial de 14 dias</a></div>
           </div>
-          <small style="color:#a8b0c2">cobrado mensalmente</small>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Até 500 processos monitorados</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 5 fontes de descoberta</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Alertas por e-mail, push e SMS</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Inteligência geográfica</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Equipe com 5 usuários</li>
-          </ul>
-          <div class="cta"><a href="/signup" target="_top" class="pbtn" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Iniciar trial de 14 dias</a></div>
         </div>
 
-        <div class="plan reveal">
-          <h4>Enterprise</h4>
-          <div class="desc">Para departamentos jurídicos e bancas grandes.</div>
-          <div class="price">
-            <span class="v">Sob</span>
-            <span class="u">consulta</span>
+        <div class="reveal">
+          <div class="plan">
+            <h4>Enterprise</h4>
+            <div class="desc">Para departamentos jurídicos e bancas grandes.</div>
+            <div class="price">
+              <span class="v">Sob</span>
+              <span class="u">consulta</span>
+            </div>
+            <small style="color:#807a6a">contrato anual</small>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Processos ilimitados</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> API REST + webhooks</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SSO, SCIM e auditoria</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SLA 99.95% com suporte dedicado</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Onboarding com CSM</li>
+            </ul>
+            <div class="cta"><a href="mailto:contato@jusradar.com.br" class="pbtn" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Falar com vendas</a></div>
           </div>
-          <small style="color:#807a6a">contrato anual</small>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Processos ilimitados</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> API REST + webhooks</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SSO, SCIM e auditoria</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SLA 99.95% com suporte dedicado</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Onboarding com CSM</li>
-          </ul>
-          <div class="cta"><a href="mailto:contato@jusradar.com.br" class="pbtn" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Falar com vendas</a></div>
         </div>
       </div>
     </div>

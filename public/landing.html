@@ -627,9 +627,11 @@
   .pricing-wrap h2.s-title em{ color: #4a5468 }
   .pricing-wrap .s-lede{ color: #4f5567 }
 
-  .plans{ display:grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 60px }
-  @media (max-width: 1000px){ .plans{ grid-template-columns: 1fr } }
+  .plans{ display:grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 60px; padding-top: 24px }
+  @media (max-width: 1000px){ .plans{ grid-template-columns: 1fr; gap: 40px } }
+  .plans > .reveal { display: flex; flex-direction: column; }
   .plan{
+    flex: 1;
     background: #ffffff;
     border-radius: 22px;
     padding: 32px 28px 28px;

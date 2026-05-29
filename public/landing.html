@@ -399,7 +399,11 @@
     line-height: 1.04; letter-spacing: -0.03em; font-weight: 700;
     text-wrap: balance;
   }
-  h2.s-title em{ font-style: italic; font-weight:600; color: var(--ink-2) }
+  h2.s-title em{
+    background: linear-gradient(180deg, #fff 0%, #9ec5fe 70%, #3b82f6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-style: italic; font-weight: 600;
+  }
   .s-lede{ font-size: 17px; color: var(--ink-3); max-width: 620px }
 
   /* features grid */

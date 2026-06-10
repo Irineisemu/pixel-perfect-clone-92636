@@ -77,6 +77,36 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_pii: {
+        Row: {
+          cpf: string | null
+          created_at: string
+          credit_card: string | null
+          email: string
+          full_name: string
+          id: string
+          phone: string | null
+        }
+        Insert: {
+          cpf?: string | null
+          created_at?: string
+          credit_card?: string | null
+          email: string
+          full_name: string
+          id?: string
+          phone?: string | null
+        }
+        Update: {
+          cpf?: string | null
+          created_at?: string
+          credit_card?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+        }
+        Relationships: []
+      }
       datajud_cache: {
         Row: {
           cache_key: string

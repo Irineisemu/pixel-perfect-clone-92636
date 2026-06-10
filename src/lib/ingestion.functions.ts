@@ -136,6 +136,7 @@ export const processDataJudJobs = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
+    assertInternalCaller();
     const router = getRouter();
     const { data: jobs, error } = await supabaseAdmin.rpc("pick_ingestion_jobs", {
       _statuses: ["queued"],

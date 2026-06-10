@@ -20,6 +20,20 @@ function getRouter() {
   return new SourceRouter([datajud], supabaseAdmin);
 }
 
+/**
+ * Guard para funções internas de orquestração (somente cron/worker confiável).
+ * Exige o header Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>, que nunca
+ * é exposto ao cliente. Bloqueia chamadas anônimas diretas à rota /_server/.
+ */
+export function assertInternalCaller() {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const req = getRequest();
+  const auth = req?.headers?.get("authorization");
+  if (!secret || auth !== `Bearer ${secret}`) {
+    throw new Response("unauthorized", { status: 401 });
+  }
+}
+
 function logJson(level: "info" | "warn" | "error", payload: Record<string, unknown>) {
   const line = JSON.stringify({ ts: new Date().toISOString(), level, ...payload });
   if (level === "error") console.error(line);

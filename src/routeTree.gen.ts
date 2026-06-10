@@ -19,8 +19,6 @@ import { Route as AuthenticatedCredenciaisRouteImport } from './routes/_authenti
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as AuthenticatedAssinaturaRouteImport } from './routes/_authenticated/assinatura'
 import { Route as AuthenticatedAlvosRouteImport } from './routes/_authenticated/alvos'
-import { Route as ApiPublicDebugKeysRouteImport } from './routes/api/public/debug-keys'
-import { Route as ApiPublicDebugDatajudRouteImport } from './routes/api/public/debug-datajud'
 import { Route as AuthenticatedAdminIngestionRouteImport } from './routes/_authenticated/admin/ingestion'
 import { Route as ApiPublicIngestionTickRouteImport } from './routes/api/public/ingestion/tick'
 import { Route as ApiPublicDiscoveryRefreshRouteImport } from './routes/api/public/discovery/refresh'
@@ -77,16 +75,6 @@ const AuthenticatedAlvosRoute = AuthenticatedAlvosRouteImport.update({
   path: '/alvos',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const ApiPublicDebugKeysRoute = ApiPublicDebugKeysRouteImport.update({
-  id: '/api/public/debug-keys',
-  path: '/api/public/debug-keys',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicDebugDatajudRoute = ApiPublicDebugDatajudRouteImport.update({
-  id: '/api/public/debug-datajud',
-  path: '/api/public/debug-datajud',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedAdminIngestionRoute =
   AuthenticatedAdminIngestionRouteImport.update({
     id: '/admin/ingestion',
@@ -122,8 +110,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/jobs': typeof AuthenticatedJobsRoute
   '/admin/ingestion': typeof AuthenticatedAdminIngestionRoute
-  '/api/public/debug-datajud': typeof ApiPublicDebugDatajudRoute
-  '/api/public/debug-keys': typeof ApiPublicDebugKeysRoute
   '/alvos/$targetId/descoberta': typeof AuthenticatedAlvosTargetIdDescobertaRoute
   '/api/public/discovery/refresh': typeof ApiPublicDiscoveryRefreshRoute
   '/api/public/ingestion/tick': typeof ApiPublicIngestionTickRoute
@@ -139,8 +125,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/jobs': typeof AuthenticatedJobsRoute
   '/admin/ingestion': typeof AuthenticatedAdminIngestionRoute
-  '/api/public/debug-datajud': typeof ApiPublicDebugDatajudRoute
-  '/api/public/debug-keys': typeof ApiPublicDebugKeysRoute
   '/alvos/$targetId/descoberta': typeof AuthenticatedAlvosTargetIdDescobertaRoute
   '/api/public/discovery/refresh': typeof ApiPublicDiscoveryRefreshRoute
   '/api/public/ingestion/tick': typeof ApiPublicIngestionTickRoute
@@ -158,8 +142,6 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/jobs': typeof AuthenticatedJobsRoute
   '/_authenticated/admin/ingestion': typeof AuthenticatedAdminIngestionRoute
-  '/api/public/debug-datajud': typeof ApiPublicDebugDatajudRoute
-  '/api/public/debug-keys': typeof ApiPublicDebugKeysRoute
   '/_authenticated/alvos/$targetId/descoberta': typeof AuthenticatedAlvosTargetIdDescobertaRoute
   '/api/public/discovery/refresh': typeof ApiPublicDiscoveryRefreshRoute
   '/api/public/ingestion/tick': typeof ApiPublicIngestionTickRoute
@@ -177,8 +159,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/jobs'
     | '/admin/ingestion'
-    | '/api/public/debug-datajud'
-    | '/api/public/debug-keys'
     | '/alvos/$targetId/descoberta'
     | '/api/public/discovery/refresh'
     | '/api/public/ingestion/tick'
@@ -194,8 +174,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/jobs'
     | '/admin/ingestion'
-    | '/api/public/debug-datajud'
-    | '/api/public/debug-keys'
     | '/alvos/$targetId/descoberta'
     | '/api/public/discovery/refresh'
     | '/api/public/ingestion/tick'
@@ -212,8 +190,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/jobs'
     | '/_authenticated/admin/ingestion'
-    | '/api/public/debug-datajud'
-    | '/api/public/debug-keys'
     | '/_authenticated/alvos/$targetId/descoberta'
     | '/api/public/discovery/refresh'
     | '/api/public/ingestion/tick'
@@ -224,8 +200,6 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
-  ApiPublicDebugDatajudRoute: typeof ApiPublicDebugDatajudRoute
-  ApiPublicDebugKeysRoute: typeof ApiPublicDebugKeysRoute
   ApiPublicDiscoveryRefreshRoute: typeof ApiPublicDiscoveryRefreshRoute
   ApiPublicIngestionTickRoute: typeof ApiPublicIngestionTickRoute
 }
@@ -302,20 +276,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAlvosRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/api/public/debug-keys': {
-      id: '/api/public/debug-keys'
-      path: '/api/public/debug-keys'
-      fullPath: '/api/public/debug-keys'
-      preLoaderRoute: typeof ApiPublicDebugKeysRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/debug-datajud': {
-      id: '/api/public/debug-datajud'
-      path: '/api/public/debug-datajud'
-      fullPath: '/api/public/debug-datajud'
-      preLoaderRoute: typeof ApiPublicDebugDatajudRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/admin/ingestion': {
       id: '/_authenticated/admin/ingestion'
       path: '/admin/ingestion'
@@ -388,11 +348,19 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
-  ApiPublicDebugDatajudRoute: ApiPublicDebugDatajudRoute,
-  ApiPublicDebugKeysRoute: ApiPublicDebugKeysRoute,
   ApiPublicDiscoveryRefreshRoute: ApiPublicDiscoveryRefreshRoute,
   ApiPublicIngestionTickRoute: ApiPublicIngestionTickRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

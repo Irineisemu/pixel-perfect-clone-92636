@@ -218,6 +218,7 @@ export const triggerRediscovery = createServerFn({ method: "POST" })
 // ============================================================
 export const enqueueLawyerRefreshJobs = createServerFn({ method: "POST" }).handler(
   async () => {
+    assertInternalCaller();
     const { data: targets } = await supabaseAdmin
       .from("monitoring_targets")
       .select("id, user_id, oab_numbers")

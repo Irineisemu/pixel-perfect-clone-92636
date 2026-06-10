@@ -51,6 +51,7 @@ export const enqueueSyncJobs = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
+    assertInternalCaller();
     const correlationId = crypto.randomUUID();
     let enqueued = 0;
 

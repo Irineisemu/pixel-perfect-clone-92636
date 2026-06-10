@@ -1,13 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { supabaseAdmin } from '@/integrations/supabase/client.server';
 
 // INTENTIONAL SECURITY FLAW for testing the "Fix All" button
+// This route is deliberately insecure — it loads the admin client at module scope
+// and will be flagged by the security scanner.
 export const Route = createFileRoute('/api/public/leak')({
   server: {
     handlers: {
       GET: async () => {
-        const { data: users, error } = await supabaseAdmin
-          .from('auth.users')
+        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { data, error } = await supabaseAdmin
+          .from('profiles')
           .select('*');
 
         if (error) {
@@ -17,7 +19,7 @@ export const Route = createFileRoute('/api/public/leak')({
           });
         }
 
-        return new Response(JSON.stringify({ users }), {
+        return new Response(JSON.stringify({ profiles: data }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         });

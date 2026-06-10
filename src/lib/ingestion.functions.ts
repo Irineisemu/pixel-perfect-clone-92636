@@ -5,6 +5,7 @@
  * Tudo é exposto via createServerFn (RPC tipado).
  */
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -17,6 +18,20 @@ function getRouter() {
   const apiKey = process.env.DATAJUD_API_KEY ?? "";
   const datajud = new DataJudAdapter({ db: supabaseAdmin, apiKey });
   return new SourceRouter([datajud], supabaseAdmin);
+}
+
+/**
+ * Guard para funções internas de orquestração (somente cron/worker confiável).
+ * Exige o header Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>, que nunca
+ * é exposto ao cliente. Bloqueia chamadas anônimas diretas à rota /_server/.
+ */
+export function assertInternalCaller() {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const req = getRequest();
+  const auth = req?.headers?.get("authorization");
+  if (!secret || auth !== `Bearer ${secret}`) {
+    throw new Response("unauthorized", { status: 401 });
+  }
 }
 
 function logJson(level: "info" | "warn" | "error", payload: Record<string, unknown>) {
@@ -36,6 +51,7 @@ export const enqueueSyncJobs = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
+    assertInternalCaller();
     const correlationId = crypto.randomUUID();
     let enqueued = 0;
 
@@ -120,6 +136,7 @@ export const processDataJudJobs = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
+    assertInternalCaller();
     const router = getRouter();
     const { data: jobs, error } = await supabaseAdmin.rpc("pick_ingestion_jobs", {
       _statuses: ["queued"],

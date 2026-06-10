@@ -9,9 +9,11 @@ export const Route = createFileRoute("/api/public/ingestion/tick")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apikey = request.headers.get("apikey");
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY;
-        if (!expected || apikey !== expected) {
+        // Autentica o chamador (pg_cron) com o service-role key, que nunca é
+        // exposto ao cliente. O publishable key é público e não serve como auth.
+        const authHeader = request.headers.get("authorization");
+        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!serviceKey || authHeader !== `Bearer ${serviceKey}`) {
           return new Response("unauthorized", { status: 401 });
         }
         const url = new URL(request.url);

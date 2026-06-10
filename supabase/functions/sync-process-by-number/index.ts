@@ -15,6 +15,15 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Enforce service_role key — esta função só deve ser chamada internamente
+  // (pela sync-all-processes ou pelo cron), nunca por usuários anônimos.
+  const serviceKeyAuth = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const authHeader = req.headers.get("Authorization");
+  if (authHeader !== `Bearer ${serviceKeyAuth}`) {
+    console.error("[sync] Unauthorized attempt");
+    return jsonResponse(401, { error: "unauthorized" });
+  }
+
   let body: { processNumber?: string; targetId?: string; isInitialSync?: boolean };
   try {
     body = await req.json();

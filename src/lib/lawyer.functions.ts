@@ -11,6 +11,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertInternalCaller } from "@/lib/ingestion.functions";
 import {
   searchByOab,
   logProbe,
@@ -217,6 +218,7 @@ export const triggerRediscovery = createServerFn({ method: "POST" })
 // ============================================================
 export const enqueueLawyerRefreshJobs = createServerFn({ method: "POST" }).handler(
   async () => {
+    assertInternalCaller();
     const { data: targets } = await supabaseAdmin
       .from("monitoring_targets")
       .select("id, user_id, oab_numbers")

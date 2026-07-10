@@ -2,8 +2,8 @@
  * Endpoint público chamado pelo pg_cron a cada 1 minuto.
  * Auth: header `apikey` deve bater com SUPABASE_PUBLISHABLE_KEY.
  */
-import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { processDataJudJobs, enqueueSyncJobs } from "@/lib/ingestion.functions";
 
 export const Route = createFileRoute("/api/public/ingestion/tick")({

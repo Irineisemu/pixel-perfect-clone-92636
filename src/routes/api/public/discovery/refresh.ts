@@ -2,8 +2,8 @@
  * Endpoint chamado pelo pg_cron diário (06:00 UTC).
  * Auth: header `apikey` deve bater com SUPABASE_PUBLISHABLE_KEY.
  */
-import { createFileRoute } from "@tanstack/react-router";
 import "@tanstack/react-start";
+import { createFileRoute } from "@tanstack/react-router";
 import { enqueueLawyerRefreshJobs } from "@/lib/lawyer.functions";
 
 export const Route = createFileRoute("/api/public/discovery/refresh")({
